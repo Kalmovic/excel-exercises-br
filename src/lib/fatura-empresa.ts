@@ -1,5 +1,5 @@
 import "server-only";
-import { abacate, criarComProduto, ErroAbacate } from "./abacatepay";
+import { abacate, criarComProduto, ErroAbacate, semEtapaDeEndereco } from "./abacatepay";
 import { centavosPorPessoa, descricaoItem, type Organizacao } from "./empresas";
 
 /**
@@ -51,7 +51,7 @@ export async function gerarFaturaEmpresa(org: Organizacao, agora = new Date()): 
   // Checkout anterior ainda sem pagamento: é o mesmo (não manda duas cobranças).
   if (org.gateway_fatura_id) {
     const anterior = await abacate<Checkout>(`/checkouts/get?id=${encodeURIComponent(org.gateway_fatura_id)}`);
-    if (anterior.status === "PENDING") return { cliente, fatura: anterior.id, url: anterior.url, reaproveitada: true };
+    if (anterior.status === "PENDING") return { cliente, fatura: anterior.id, url: semEtapaDeEndereco(anterior.url), reaproveitada: true };
   }
 
   const preco = centavosPorPessoa(org.preco_por_pessoa_ano);
@@ -74,5 +74,5 @@ export async function gerarFaturaEmpresa(org: Organizacao, agora = new Date()): 
     void _;
     checkout = await criarComProduto<Checkout>("/checkouts/create", { ...semBoleto, methods: ["PIX", "CARD"] }, produto);
   }
-  return { cliente, fatura: checkout.id, url: checkout.url, reaproveitada: false };
+  return { cliente, fatura: checkout.id, url: semEtapaDeEndereco(checkout.url), reaproveitada: false };
 }

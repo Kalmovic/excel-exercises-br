@@ -91,3 +91,14 @@ export function clienteAbacate(email: string, usuario: string, d: DadosFiscais) 
   };
 }
 
+
+/**
+ * Link do checkout sem a etapa de endereço: já temos o endereço (para a nota
+ * fiscal) e ele foi gravado no cliente. Só vale no pagamento único; no checkout
+ * de assinatura a AbacatePay ignora a flag e pede o endereço de novo.
+ */
+export function semEtapaDeEndereco(url: string) {
+  const u = new URL(url);
+  u.searchParams.set("skip_address", "true");
+  return u.toString();
+}

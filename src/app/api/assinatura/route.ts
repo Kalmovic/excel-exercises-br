@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ehAdmin } from "@/lib/admin";
-import { abacate, abacateConfigurado, abacateEmTeste, clienteAbacate, criarComProduto, produtoDoPlano } from "@/lib/abacatepay";
+import { abacate, abacateConfigurado, abacateEmTeste, clienteAbacate, criarComProduto, produtoDoPlano, semEtapaDeEndereco } from "@/lib/abacatepay";
 import { dadosFiscaisSchema, type DadosFiscais } from "@/lib/dados-fiscais";
 import { PRECO } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -75,14 +75,15 @@ export async function POST(request: Request) {
           );
 
     // Com a chave secreta: o aluno não pode escrever na própria assinatura.
-    const linha = { usuario_id: usuario.id, plano, status: "pendente", gateway_cliente_id: cliente, fatura_url: checkout.url, atualizado_em: new Date().toISOString() };
+    const url = plano === "anual" ? semEtapaDeEndereco(checkout.url) : checkout.url;
+    const linha = { usuario_id: usuario.id, plano, status: "pendente", gateway_cliente_id: cliente, fatura_url: url, atualizado_em: new Date().toISOString() };
     let { error } = await admin.from("assinaturas").upsert(linha);
     // Mesmo CPF em duas contas = mesmo cliente na AbacatePay. O aviso acha o aluno
     // pelo metadata do checkout, então dá para seguir sem gravar o cliente.
     if (error?.code === "23505") ({ error } = await admin.from("assinaturas").upsert({ ...linha, gateway_cliente_id: null }));
     if (error) throw new Error(`gravar assinatura: ${error.message}`);
     console.log(JSON.stringify({ tipo: "checkout_criado", plano, usuario: usuario.id }));
-    return NextResponse.json({ url: checkout.url });
+    return NextResponse.json({ url });
   } catch (e) {
     console.error(JSON.stringify({ tipo: "erro_checkout", mensagem: String(e) }));
     return erro(502, "Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos.");

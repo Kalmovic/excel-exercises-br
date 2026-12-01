@@ -172,7 +172,7 @@ describe("admin → empresas", () => {
   it("gerar cobrança: cliente com CNPJ e endereço, checkout N × preço com Pix, boleto em 15 dias e cartão", async () => {
     abacate.produtoExiste = false;
     const r = await gerarFatura({ ok: false }, formulario({ id: ORG.id }));
-    expect(r).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_novo", reaproveitada: false });
+    expect(r).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_novo?skip_address=true", reaproveitada: false });
 
     expect(chamada("/customers/create")!.corpo).toMatchObject({
       name: "Empresa Teste Ltda",
@@ -193,13 +193,13 @@ describe("admin → empresas", () => {
       methods: ["PIX", "BOLETO", "CARD"],
     });
     expect(checkouts[1].corpo?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(banco.atualizados[0]).toMatchObject({ gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_novo", fatura_url: "https://app.abacatepay.com/pay/bill_novo" });
+    expect(banco.atualizados[0]).toMatchObject({ gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_novo", fatura_url: "https://app.abacatepay.com/pay/bill_novo?skip_address=true" });
   });
 
   it("cobrança em aberto: reaproveita a mesma (não cobra duas vezes)", async () => {
     banco.org = { ...ORG, gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_aberto" };
     abacate.anterior = { id: "bill_aberto", url: "https://app.abacatepay.com/pay/bill_aberto", status: "PENDING" };
-    expect(await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_aberto", reaproveitada: true });
+    expect(await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_aberto?skip_address=true", reaproveitada: true });
     expect(chamada("/checkouts/get")!.rota).toBe("/checkouts/get?id=bill_aberto");
     expect(chamada("/checkouts/create")).toBeUndefined();
   });
