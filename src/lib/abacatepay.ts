@@ -16,6 +16,13 @@ const BASE = "https://api.abacatepay.com/v2";
 
 export const abacateConfigurado = () => Boolean(process.env.ABACATEPAY_API_KEY);
 
+/**
+ * Chave do Modo Teste? Nele o checkout tem o botão "Simular Pagamento": qualquer
+ * um "pagaria" sem pagar. Por isso, com a chave de teste, só o admin assina
+ * (aqui e no webhook, que também confere o papel de quem recebe o Pro).
+ */
+export const abacateEmTeste = () => (process.env.ABACATEPAY_API_KEY ?? "").startsWith("abc_dev_");
+
 export class ErroAbacate extends Error {}
 
 export async function abacate<T>(rota: string, corpo?: unknown): Promise<T> {

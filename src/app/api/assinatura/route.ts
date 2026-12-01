@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { abacate, abacateConfigurado, clienteAbacate, criarComProduto, produtoDoPlano } from "@/lib/abacatepay";
+import { ehAdmin } from "@/lib/admin";
+import { abacate, abacateConfigurado, abacateEmTeste, clienteAbacate, criarComProduto, produtoDoPlano } from "@/lib/abacatepay";
 import { dadosFiscaisSchema, type DadosFiscais } from "@/lib/dados-fiscais";
 import { PRECO } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -22,6 +23,8 @@ export async function POST(request: Request) {
   const usuario = await usuarioAtual();
   if (!usuario) return erro(401, "Entre na sua conta para assinar.");
   if (!abacateConfigurado() || !process.env.SUPABASE_SECRET_KEY) return erro(503, "Pagamentos ainda não estão ligados.");
+  // Modo Teste: o pagamento é simulado, então só o admin pode assinar.
+  if (abacateEmTeste() && !(await ehAdmin())) return erro(503, "Pagamentos ainda não estão ligados.");
   const dados = pedido.safeParse(await request.json().catch(() => null));
   if (!dados.success) return erro(400, "Plano inválido.");
   const { plano } = dados.data;

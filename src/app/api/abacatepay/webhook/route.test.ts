@@ -3,11 +3,16 @@ import { assinaturaDoCorpo } from "@/lib/pagamento-abacate";
 
 const SECRET = "secret_de_teste_com_mais_de_32_caracteres";
 const rpc = vi.fn();
+const papel = { atual: "admin" };
 const abacate = vi.fn(async () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: () => ({
     rpc,
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { gateway_assinatura_id: "subs_1" } }) }) }) }),
+    from: (tabela: string) => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: tabela === "perfis" ? { papel: papel.atual } : { gateway_assinatura_id: "subs_1" } }) }),
+      }),
+    }),
   }),
 }));
 vi.mock("@/lib/abacatepay", () => ({ abacate }));
@@ -32,6 +37,7 @@ describe("webhook da AbacatePay", async () => {
   const { POST } = await import("./route");
   beforeEach(() => {
     rpc.mockReset();
+    papel.atual = "admin";
     abacate.mockClear();
     vi.spyOn(console, "log").mockImplementation(() => {});
   });
@@ -51,6 +57,18 @@ describe("webhook da AbacatePay", async () => {
       expect.objectContaining({ p_evento_id: "log_1", p_acao: "liberar", p_cliente: "cust_1", p_usuario: "u1", p_plano: "anual" }),
     );
     expect(abacate).not.toHaveBeenCalled();
+  });
+
+  it("Modo Teste: pagamento simulado de quem não é admin não libera o Pro", async () => {
+    rpc.mockResolvedValue({ data: "ignorado", error: null });
+    papel.atual = "aluno";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await POST(enviar(anualPago))).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("registrar_pagamento", expect.objectContaining({ p_acao: "ignorar" }));
+    // Em produção (devMode false), libera normalmente.
+    rpc.mockClear();
+    await POST(enviar({ ...anualPago, id: "log_prod", devMode: false }));
+    expect(rpc).toHaveBeenCalledWith("registrar_pagamento", expect.objectContaining({ p_acao: "liberar" }));
   });
 
   it("reembolso do aluno: não é empresa, revoga no banco e cancela a assinatura na AbacatePay", async () => {

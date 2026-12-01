@@ -29,8 +29,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ erro: "aviso inválido" }, { status: 400 });
   }
 
-  const acao = traduzirEvento(aviso);
+  const traduzida = traduzirEvento(aviso);
   const banco = supabaseAdmin();
+  // Trava do Modo Teste: pagamento simulado só libera o Pro para conta de admin.
+  // (Com a chave de teste no site, qualquer um poderia clicar em "Simular Pagamento".)
+  const recusado = aviso.devMode !== false && traduzida.acao === "liberar" && !(await ehContaAdmin(traduzida.usuario));
+  if (recusado) console.error(JSON.stringify({ tipo: "pagamento_teste_recusado", evento: aviso.event, id: aviso.id }));
+  const acao = recusado ? ({ acao: "ignorar" } as const) : traduzida;
   const comum = { p_evento_id: aviso.id, p_tipo: aviso.event, p_payload: aviso.data };
   let resultado: string | null = null;
   let error: { message: string } | null = null;
@@ -109,4 +114,10 @@ async function pararDeCobrar(cliente: string | null, usuario: string | null) {
     // Já cancelada (o reembolso pelo portal ou a disputa cancelam sozinhos): tudo bem.
     console.error(JSON.stringify({ tipo: "erro_cancelar_apos_reembolso", mensagem: String(e) })),
   );
+}
+
+async function ehContaAdmin(usuario: string | null) {
+  if (!usuario) return false;
+  const { data } = await supabaseAdmin().from("perfis").select("papel").eq("id", usuario).maybeSingle<{ papel: string }>();
+  return data?.papel === "admin";
 }

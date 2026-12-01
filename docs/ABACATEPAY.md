@@ -20,6 +20,11 @@ A URL da API é a mesma; quem decide o ambiente é a chave.
 - Não usamos o Portal do cliente da AbacatePay: nele o reembolso é automático e sem prazo. Reembolsos
   (garantia de 7 dias) são feitos por você no painel.
 
+## Trava do Modo Teste
+Com a chave `abc_dev_` no site, o checkout tem o botão "Simular Pagamento". Para ninguém ganhar o Pro
+assim, só contas com papel `admin` (tabela `perfis`) conseguem assinar, e o webhook só libera pagamento de
+teste (`devMode`) para admin. Com a chave `abc_prod_`, vale para todos.
+
 ## 1. Chave da API
 Integração → API → **Nova chave**, versão **v2**, com só estas permissões:
 `PRODUCT:CREATE`, `PRODUCT:READ`, `CUSTOMER:CREATE`, `CHECKOUT:CREATE`, `CHECKOUT:READ`,
