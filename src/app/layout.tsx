@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { Logo } from "@/components/marca/Logo";
-import { MenuCelular } from "@/components/marca/MenuCelular";
-import { BotaoConta } from "@/components/conta/BotaoConta";
-import { LinkRastreado } from "@/components/site/LinkRastreado";
+import { AcoesCabecalho, NavCabecalho } from "@/components/conta/AcoesCabecalho";
 import { AnalyticsFiltrado } from "@/components/site/AnalyticsFiltrado";
 import { B2B_NO_AR, INDEXAR_SITE, NOME_DESAFIO, NOME_SITE, URL_SITE } from "@/lib/site";
 
@@ -23,6 +21,7 @@ export const metadata: Metadata = {
 const NAV = [
   { href: "/desafio", rotulo: "Desafio do dia" },
   { href: "/trilha", rotulo: "Trilha" },
+  { href: "/concurso", rotulo: "Concursos" },
   { href: "/#precos", rotulo: "Preços" },
   ...(B2B_NO_AR ? [{ href: "/empresas", rotulo: "Para empresas" }] : []),
 ];
@@ -34,24 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-line bg-bg print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
             <Logo />
-            <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="text-ink hover:text-muted">
-                  {n.rotulo}
-                </Link>
-              ))}
-            </nav>
-            <div className="flex items-center gap-3 text-sm font-medium sm:gap-4">
-              <BotaoConta className="hidden text-ink hover:text-muted sm:inline" />
-              <LinkRastreado
-                href="/trilha"
-                className="rounded-lg bg-ink px-4 py-2 whitespace-nowrap text-white hover:bg-ink-soft"
-                evento={{ nome: "cta_landing", local: "cabecalho" }}
-              >
-                Começar grátis
-              </LinkRastreado>
-              <MenuCelular itens={[...NAV, { href: "/entrar", rotulo: "Entrar" }]} />
-            </div>
+            <NavCabecalho nav={NAV} />
+            <AcoesCabecalho nav={NAV} />
           </div>
         </header>
         <main className="flex w-full flex-1 flex-col">{children}</main>

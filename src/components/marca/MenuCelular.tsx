@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 type ItemMenu = { href: string; rotulo: string };
 
-/** Navegação em telas estreitas (abaixo de md), onde os links do cabeçalho somem. */
+/** Navegação em telas estreitas (abaixo de lg), onde os links do cabeçalho somem. */
 export function MenuCelular({ itens }: { itens: ItemMenu[] }) {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export function MenuCelular({ itens }: { itens: ItemMenu[] }) {
   }, [aberto]);
 
   return (
-    <div ref={raiz} className="relative md:hidden">
+    <div ref={raiz} className="relative lg:hidden">
       <button
         type="button"
         aria-expanded={aberto}
