@@ -48,3 +48,32 @@ test("simulado de vaga: tempo, ir e voltar sem perder a resposta, nota só na en
   await page.getByRole("link", { name: "Outros níveis" }).click();
   await expect(page.getByTestId("niveis-simulado")).toContainText("Melhor: 2/8");
 });
+
+test("simulado: recarregar a página no meio da prova não perde nada", async ({ page }) => {
+  await page.goto("/simulado/basico");
+  await page.getByTestId("comecar-simulado").click();
+  await expect(page.getByTestId("tarefa").filter({ visible: true })).toContainText("Total de cada venda");
+  await digitar(page, "F2", "=D2*E2");
+  await celula(page, "F2").click();
+  for (let i = 0; i < 7; i++) await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Control+d");
+  await expect(celula(page, "F9")).toContainText("519,60");
+  await page.getByTestId("proxima-tarefa").click();
+  await expect(page.getByTestId("tarefa").filter({ visible: true })).toContainText("Resumo das vendas");
+
+  await page.reload();
+  // Volta na mesma tarefa, com o tempo correndo (sem a tela de regras).
+  await expect(page.getByTestId("regras-simulado")).toHaveCount(0);
+  await expect(page.getByTestId("tarefa").filter({ visible: true })).toContainText("Resumo das vendas");
+  await expect(page.getByTestId("cronometro")).toHaveText(/^(19:\d\d|20:00)$/);
+
+  // A tarefa 1 não foi reaberta: é corrigida pelo que ficou guardado.
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("entregar-simulado").click();
+  await expect(page.getByTestId("resultado-simulado")).toContainText("1 de 8 tarefas certas");
+
+  // Entregue, recarregar mostra as regras de novo (a prova guardada sai).
+  await page.reload();
+  await expect(page.getByTestId("regras-simulado")).toBeVisible();
+});
+

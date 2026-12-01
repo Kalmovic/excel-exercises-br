@@ -33,9 +33,10 @@ import type { RespostaQuestao } from "@/grader/conferir-teste";
 import { preencherSolucao } from "@/components/admin/solucao";
 import { planilhaSoConsulta } from "./so-consulta";
 
-function montar(ex: Exercicio, restaurar = true): Omit<ContextoSimulador, "entradaRef"> {
+function montar(ex: Exercicio, restaurar = true, externo?: RespostaQuestao): Omit<ContextoSimulador, "entradaRef"> {
   const planilha = Planilha.deExercicio(ex);
-  const salvo = restaurar ? progresso.ler(chaveProgresso(ex), ex.versao) : undefined;
+  // `externo`: estado guardado fora do progresso (simulado em andamento, ao recarregar a página).
+  const salvo = externo ?? (restaurar ? progresso.ler(chaveProgresso(ex), ex.versao) : undefined);
   // Porta única de restauração (a mesma do servidor): classificações, células do aluno, formatos e o resto
   // dos recursos, nessa ordem, e o histórico limpo (Ctrl+Z não apaga o que foi restaurado).
   if (salvo) planilha.restaurarProgresso({ conteudos: salvo.conteudos, formatos: salvo.formatos, recursos: salvo.recursos });
@@ -89,7 +90,13 @@ type Props = {
    * Simulado de vaga: sem correção na hora nem dicas. A questão entrega ao pai
    * uma função que corrige o estado atual da planilha, chamada na entrega da prova.
    */
-  simulado?: { registrar: (corrigirAgora: () => boolean) => void };
+  simulado?: {
+    registrar: (corrigirAgora: () => boolean) => void;
+    /** O que o aluno já tinha feito nesta questão (prova retomada depois de recarregar). */
+    salvo?: RespostaQuestao;
+    /** Cada mudança na planilha: o simulado guarda, para a prova sobreviver ao recarregar. */
+    aoMudar?: (r: RespostaQuestao) => void;
+  };
   /** Fora da trilha (questão de concurso): a página cuida da navegação. */
   avulso?: boolean;
   /**
@@ -148,7 +155,7 @@ export default function Simulador({
   const entradaRef = useRef<HTMLInputElement | null>(null);
   const botaoVerificarRef = useRef<HTMLButtonElement | null>(null);
   const [trofeu, setTrofeu] = useState<{ tentativas: number } | null>(null);
-  const [nucleo, setNucleo] = useState(() => montar(ex, !admin));
+  const [nucleo, setNucleo] = useState(() => montar(ex, !admin, simulado?.salvo));
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [tentativas, setTentativas] = useState(() => (admin ? 0 : (progresso.ler(chave, ex.versao)?.tentativas ?? 0)));
   const [concluido, setConcluido] = useState(
@@ -212,8 +219,22 @@ export default function Simulador({
     registrar({ nome: "exercicio_aberto", slug: ex.slug, modulo: ex.modulo });
   }, [admin, ex.slug, ex.modulo]);
 
+  /** O que ficou na tela: vai para o servidor no teste do módulo e na emissão do certificado. */
+  const respostaAtual = (): RespostaQuestao => {
+    const s = store.getState();
+    return {
+      conteudos: planilha.conteudosDoAluno(),
+      formatos: planilha.formatosDoAluno(),
+      recursos: planilha.recursos(),
+      resposta: s.resposta,
+      ativa: paraEndereco(s.ancora),
+      selecao: intervaloParaTexto(s.selecao()),
+    };
+  };
+
   /** Grava o estado atual do exercício (conteúdo, formatos e resposta). */
   const persistir = (status?: progresso.ProgressoExercicio["status"], n?: number, historico?: boolean[]) => {
+    if (simulado?.aoMudar) return simulado.aoMudar(respostaAtual());
     if (admin) return; // o admin testa sem mexer no progresso
     const atual = progresso.ler(chave, ex.versao);
     progresso.salvar(chave, {
@@ -278,18 +299,6 @@ export default function Simulador({
     return false;
   };
 
-  /** O que ficou na tela: vai para o servidor no teste do módulo e na emissão do certificado. */
-  const respostaAtual = (): RespostaQuestao => {
-    const s = store.getState();
-    return {
-      conteudos: planilha.conteudosDoAluno(),
-      formatos: planilha.formatosDoAluno(),
-      recursos: planilha.recursos(),
-      resposta: s.resposta,
-      ativa: paraEndereco(s.ancora),
-      selecao: intervaloParaTexto(s.selecao()),
-    };
-  };
 
   /** Teste do módulo: uma resposta só, conferida pelo servidor. */
   const verificarNoServidor = async (t: NonNullable<Props["teste"]>) => {
