@@ -33,6 +33,13 @@ export function FormAssinar() {
   // Dados da última compra (para não digitar de novo). undefined = ainda carregando.
   const [salvos, setSalvos] = useState<Partial<DadosFiscais> | null | undefined>(undefined);
   const logado = conta.estado === "logado";
+  // Voltar do checkout (botão "voltar"): o navegador restaura a página como estava,
+  // com o botão em "Preparando…". Ao restaurar, libera o botão de novo.
+  useEffect(() => {
+    const aoVoltar = (e: PageTransitionEvent) => e.persisted && setEnviando(false);
+    window.addEventListener("pageshow", aoVoltar);
+    return () => window.removeEventListener("pageshow", aoVoltar);
+  }, []);
   useEffect(() => {
     if (!logado) return;
     void fetch("/api/assinatura")
