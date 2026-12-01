@@ -24,7 +24,7 @@ describe("licenças para empresas", () => {
     expect(totalDoContrato(5, 179.9)).toBe(899.5);
   });
 
-  it("CNPJ: confere os dígitos verificadores e formata para o Stripe", () => {
+  it("CNPJ: confere os dígitos verificadores e formata", () => {
     expect(cnpjValido("11.222.333/0001-81")).toBe(true);
     expect(cnpjValido("11222333000182")).toBe(false);
     expect(cnpjValido("11111111111111")).toBe(false);

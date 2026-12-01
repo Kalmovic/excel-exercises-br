@@ -17,7 +17,7 @@ type Assinatura = {
   status: "pendente" | "ativa" | "atrasada" | "cancelada";
   acesso_ate: string | null;
   fatura_url: string | null;
-  stripe_assinatura_id: string | null;
+  gateway_assinatura_id: string | null;
 };
 
 /** Licença de empresa (função minha_organizacao): de qual equipe é membro e se é gestor. */
@@ -49,14 +49,14 @@ export function PainelConta({
     const supabase = supabaseNavegador()!;
     void supabase
       .from("assinaturas")
-      .select("plano, status, acesso_ate, fatura_url, stripe_assinatura_id")
+      .select("plano, status, acesso_ate, fatura_url, gateway_assinatura_id")
       .maybeSingle<Assinatura>()
       .then(({ data }) => setAssinatura(data));
     // Sem a função no banco (ou com erro), a conta funciona como antes, sem a parte da empresa.
     void supabase.rpc("minha_organizacao").then(({ data }) => setOrg((data as Organizacao | null) ?? null));
   }, [conta, versao]);
 
-  // Pagamento pendente: confere de 5 em 5 segundos até o aviso do Stripe chegar.
+  // Pagamento pendente: confere de 5 em 5 segundos até o aviso da AbacatePay chegar.
   const pendente = assinatura?.status === "pendente";
   useEffect(() => {
     if (!pendente) return;
@@ -196,7 +196,7 @@ function Plano({ assinatura: a, aoMudar }: { assinatura: Assinatura | null; aoMu
       </div>
     );
 
-  const renova = a.plano === "mensal" && a.status !== "cancelada" && !!a.stripe_assinatura_id;
+  const renova = a.plano === "mensal" && a.status !== "cancelada" && !!a.gateway_assinatura_id;
   return (
     <div className="space-y-3">
       <div>
@@ -205,10 +205,9 @@ function Plano({ assinatura: a, aoMudar }: { assinatura: Assinatura | null; aoMu
           {renova ? `Renova em ${data(a.acesso_ate!)}` : `Acesso até ${data(a.acesso_ate!)}`}
         </p>
       </div>
-      {a.status === "atrasada" && <p className="text-sm text-red-700">O último pagamento não passou. Confira o cartão para não perder o acesso.</p>}
+      {a.status === "atrasada" && <p className="text-sm text-red-700">O último pagamento não passou. Vamos tentar de novo nos próximos dias. Se não passar, a renovação é cancelada e você pode assinar de novo.</p>}
       {a.status === "cancelada" && <p className="text-sm text-muted">A renovação está cancelada. Você continua Pro até essa data.</p>}
       {a.plano === "anual" && <p className="text-sm text-muted">O plano anual não renova sozinho: avisamos por e-mail perto do fim.</p>}
-      <BotaoPortal />
       {renova && (
         <button
           type="button"
@@ -397,24 +396,3 @@ function EmitirEspecialista({ aoEmitir }: { aoEmitir: () => void }) {
   );
 }
 
-/** Portal do Stripe: trocar o cartão e ver as faturas. */
-function BotaoPortal() {
-  const [abrindo, setAbrindo] = useState(false);
-  return (
-    <button
-      type="button"
-      disabled={abrindo}
-      onClick={async () => {
-        setAbrindo(true);
-        const r = await fetch("/api/assinatura/portal", { method: "POST" });
-        const json = (await r.json().catch(() => ({}))) as { url?: string };
-        if (json.url) window.location.href = json.url;
-        else setAbrindo(false);
-      }}
-      className="mr-4 text-sm text-success underline-offset-4 hover:underline disabled:opacity-50"
-      data-testid="portal-stripe"
-    >
-      {abrindo ? "Abrindo…" : "Cartão e faturas"}
-    </button>
-  );
-}

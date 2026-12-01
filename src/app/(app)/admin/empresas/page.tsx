@@ -49,7 +49,7 @@ async function Painel() {
         </Link>
       </div>
       <p className="max-w-3xl text-sm text-zinc-600">
-        Venda por proposta: crie a organização, gere a fatura (o Stripe manda por e-mail ao financeiro, com boleto, Pix ou cartão) e mande o link de
+        Venda por proposta: crie a organização, gere a cobrança (link da AbacatePay com Pix, boleto ou cartão, para mandar ao financeiro) e mande o link de
         convite ao gestor. As vagas só liberam quando a fatura for paga. Passo a passo em docs/EMPRESAS.md.
       </p>
       {!ligado && (
@@ -115,7 +115,7 @@ async function Painel() {
                 </code>
                 <BotaoCopiar texto={convite} rotulo="Copiar convite" />
               </div>
-              {o.status !== "cancelada" && <BotaoFatura id={o.id} temFatura={Boolean(o.stripe_fatura_id)} />}
+              {o.status !== "cancelada" && <BotaoFatura id={o.id} temFatura={Boolean(o.gateway_fatura_id)} />}
             </li>
           );
         })}

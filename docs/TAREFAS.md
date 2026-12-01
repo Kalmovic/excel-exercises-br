@@ -282,3 +282,14 @@ Motivo: no Stripe, o nome público da empresa e o nome na fatura do cartão são
 - [x] `/assinar` sem nome e CPF (o Stripe coleta o necessário). Cupons do Stripe aceitos no checkout.
 - [ ] Configurar a conta do Stripe (nome público, logo, webhook, portal) e testar no modo de teste.
 - [ ] Pix no anual: ativar no Stripe, se disponível na conta, e voltar a citar na landing.
+
+### Pagamento: troca do Stripe pela AbacatePay (01/12/2026)
+
+Motivo: Pix bem mais barato (R$ 0,80 por Pix) e empresa brasileira. Ver docs/ABACATEPAY.md.
+
+- [x] Banco (`20261201120000_abacatepay.sql`): colunas `gateway_*` (sem nome de gateway), tabela `dados_fiscais`.
+- [x] Mensal = assinatura no cartão; anual = pagamento único com Pix ou cartão em até 12x; empresa = checkout com Pix, boleto ou cartão.
+- [x] `/assinar` pede CPF/CNPJ e endereço (os avisos da AbacatePay trazem o CPF mascarado; a nota fiscal usa o nosso banco).
+- [x] Webhook com secret + HMAC; NFS-e pelo Asaas a partir do aviso da AbacatePay.
+- [ ] Configurar a chave e o webhook de produção; pedir a liberação de assinaturas e cartão.
+- [ ] Teste de ponta a ponta no Modo Teste com o site publicado (webhook precisa de URL pública).

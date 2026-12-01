@@ -24,7 +24,7 @@ function origensSupabase(): string[] {
  *   site, va.vercel-scripts.com no modo debug); o Supabase (login e progresso).
  * - worker blob: o canvas-confetti desenha o confete num worker criado de um blob.
  * - Fontes e imagens: locais (fontsource), data: e blob:.
- * - O Stripe é página inteira (redirecionamento), não passa pela CSP.
+ * - O checkout da AbacatePay é página inteira (redirecionamento), não passa pela CSP.
  * - frame-ancestors 'none': ninguém põe o site num iframe (clickjacking em
  *   /conta, /assinar, /certificado/emitir).
  */

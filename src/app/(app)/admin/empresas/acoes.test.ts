@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Organizacao } from "@/lib/empresas";
 
-// --- dublês: admin, banco (chave secreta) e Stripe -----------------------------
+// --- dublês: admin, banco (chave secreta) e AbacatePay -----------------------------
 const admin = { eh: true };
 vi.mock("@/lib/admin", () => ({ ehAdmin: async () => admin.eh }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
@@ -33,39 +33,39 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-type Chamada = [string, ...unknown[]];
-const stripe = {
+// AbacatePay falsa: responde pelo caminho da API (o fetch de verdade não sai daqui).
+type Chamada = { rota: string; corpo: Record<string, unknown> | undefined };
+const abacate = {
   chamadas: [] as Chamada[],
-  faturaAnterior: null as { id: string; status: string; hosted_invoice_url?: string; lines?: { data: unknown[] } } | null,
+  anterior: null as { id: string; url: string; status: string } | null,
   produtoExiste: true,
+  boleto: true,
+  recusar: null as string | null,
 };
-const registrar =
-  <T,>(nome: string, resposta: (...a: unknown[]) => T) =>
-  async (...a: unknown[]) => {
-    stripe.chamadas.push([nome, ...a]);
-    return resposta(...a);
-  };
-const stripeFalso = {
-  customers: {
-    create: registrar("customers.create", () => ({ id: "cus_org" })),
-    update: registrar("customers.update", (id) => ({ id })),
-  },
-  products: {
-    retrieve: registrar("products.retrieve", () => {
-      if (!stripe.produtoExiste) throw Object.assign(new Error("No such product"), { code: "resource_missing" });
-      return { id: "planilhes_pro_empresas" };
-    }),
-    create: registrar("products.create", () => ({ id: "planilhes_pro_empresas" })),
-  },
-  invoices: {
-    retrieve: registrar("invoices.retrieve", () => stripe.faturaAnterior),
-    create: registrar("invoices.create", () => ({ id: "in_novo", status: "draft", lines: { data: [] } })),
-    finalizeInvoice: registrar("invoices.finalizeInvoice", (id) => ({ id, status: "open" })),
-    sendInvoice: registrar("invoices.sendInvoice", (id) => ({ id, status: "open", hosted_invoice_url: `https://invoice.stripe.com/i/${id}` })),
-  },
-  invoiceItems: { create: registrar("invoiceItems.create", () => ({ id: "ii_1" })) },
-};
-vi.mock("@/lib/stripe", () => ({ clienteStripe: () => stripeFalso, stripeConfigurado: () => true }));
+const resposta = (status: number, data: unknown, error: string | null = null) =>
+  new Response(JSON.stringify({ data, success: !error, error }), { status, headers: { "Content-Type": "application/json" } });
+vi.stubGlobal(
+  "fetch",
+  vi.fn(async (url: string, init?: RequestInit) => {
+    const rota = url.replace("https://api.abacatepay.com/v2", "");
+    const corpo = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+    abacate.chamadas.push({ rota, corpo });
+    if (abacate.recusar) return resposta(400, null, abacate.recusar);
+    if (rota === "/customers/create") return resposta(200, { id: "cust_org" });
+    if (rota.startsWith("/checkouts/get")) return resposta(200, abacate.anterior);
+    if (rota === "/products/create") {
+      abacate.produtoExiste = true;
+      return resposta(200, { id: "prod_1" });
+    }
+    if (rota === "/checkouts/create") {
+      if (!abacate.produtoExiste) return resposta(404, null, `Product ${String((corpo?.items as { id: string }[])[0].id)} not found`);
+      if (!abacate.boleto && (corpo?.methods as string[]).includes("BOLETO")) return resposta(400, null, "BOLETO is not available for this store");
+      return resposta(200, { id: "bill_novo", url: "https://app.abacatepay.com/pay/bill_novo", status: "PENDING" });
+    }
+    return resposta(404, null, "rota desconhecida");
+  }),
+);
+vi.stubEnv("ABACATEPAY_API_KEY", "abc_dev_teste");
 
 const { criarProposta, gerarFatura } = await import("./acoes");
 
@@ -111,13 +111,13 @@ const ORG: Organizacao = {
   acesso_ate: null,
   codigo_convite: "0123456789abcdef0123456789abcdef",
   gestor_id: null,
-  stripe_cliente_id: null,
-  stripe_fatura_id: null,
+  gateway_cliente_id: null,
+  gateway_fatura_id: null,
   fatura_url: null,
   criado_em: "2026-11-25T12:00:00Z",
 };
 
-const chamada = (nome: string) => stripe.chamadas.find((c) => c[0] === nome);
+const chamada = (rota: string) => abacate.chamadas.find((c) => c.rota.startsWith(rota));
 
 describe("admin → empresas", () => {
   vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_teste");
@@ -127,9 +127,11 @@ describe("admin → empresas", () => {
     banco.atualizados = [];
     banco.org = { ...ORG };
     banco.erroInsert = null;
-    stripe.chamadas = [];
-    stripe.faturaAnterior = null;
-    stripe.produtoExiste = true;
+    abacate.chamadas = [];
+    abacate.anterior = null;
+    abacate.produtoExiste = true;
+    abacate.boleto = true;
+    abacate.recusar = null;
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -139,7 +141,7 @@ describe("admin → empresas", () => {
     expect(await criarProposta({ ok: false }, formulario(PROPOSTA))).toEqual({ ok: false, erro: "Só o admin." });
     expect(await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).toEqual({ ok: false, erro: "Só o admin." });
     expect(banco.inseridos).toEqual([]);
-    expect(stripe.chamadas).toEqual([]);
+    expect(abacate.chamadas).toEqual([]);
   });
 
   it("criar proposta: valida e grava a organização limpa (sem os campos do Next)", async () => {
@@ -167,79 +169,66 @@ describe("admin → empresas", () => {
     expect((await criarProposta({ ok: false }, formulario(PROPOSTA))).erro).toBe("Não foi possível gravar a proposta.");
   });
 
-  it("gerar fatura: cliente com CNPJ e endereço, fatura send_invoice em 15 dias, item N × preço, finaliza e envia", async () => {
-    stripe.produtoExiste = false;
+  it("gerar cobrança: cliente com CNPJ e endereço, checkout N × preço com Pix, boleto em 15 dias e cartão", async () => {
+    abacate.produtoExiste = false;
     const r = await gerarFatura({ ok: false }, formulario({ id: ORG.id }));
-    expect(r).toEqual({ ok: true, url: "https://invoice.stripe.com/i/in_novo", reaproveitada: false });
+    expect(r).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_novo", reaproveitada: false });
 
-    const [, cliente, opcoesCliente] = chamada("customers.create")!;
-    expect(cliente).toMatchObject({
+    expect(chamada("/customers/create")!.corpo).toMatchObject({
       name: "Empresa Teste Ltda",
       email: "financeiro@empresa.com.br",
-      address: { line1: "Av. Rio Branco, 1", line2: "sala 1001", city: "Rio de Janeiro", state: "RJ", postal_code: "20090003", country: "BR" },
-      tax_id_data: [{ type: "br_cnpj", value: "11.222.333/0001-81" }],
-      metadata: { organizacao_id: ORG.id, bairro: "Centro" },
+      taxId: "11222333000181",
+      address: { street: "Av. Rio Branco", number: "1", complement: "sala 1001", neighborhood: "Centro", city: "Rio de Janeiro", state: "RJ", zipCode: "20090003" },
+      metadata: { organizacao_id: ORG.id },
     });
-    expect(opcoesCliente).toEqual({ idempotencyKey: `empresa-cliente-${ORG.id}` });
-
-    const [, fatura, opcoesFatura] = chamada("invoices.create")!;
-    expect(fatura).toMatchObject({ customer: "cus_org", collection_method: "send_invoice", days_until_due: 15, currency: "brl", metadata: { organizacao_id: ORG.id, assentos: "12" } });
-    expect(fatura).not.toHaveProperty("payment_settings"); // meios de pagamento dinâmicos
-    expect(opcoesFatura).toEqual({ idempotencyKey: `empresa-fatura-${ORG.id}-primeira` });
-
-    const [, item, opcoesItem] = chamada("invoiceItems.create")!;
-    expect(item).toMatchObject({
-      customer: "cus_org",
-      invoice: "in_novo",
-      quantity: 12,
-      price_data: { currency: "brl", product: "planilhes_pro_empresas", unit_amount: 18000 },
-      description: "Planilhês Pro para empresas — 12 pessoas × 12 meses",
+    // Primeira cobrança com esse preço: cria o produto e tenta de novo.
+    expect(chamada("/products/create")!.corpo).toMatchObject({ externalId: "empresas-18000", price: 18000, currency: "BRL" });
+    const checkouts = abacate.chamadas.filter((c) => c.rota === "/checkouts/create");
+    expect(checkouts).toHaveLength(2);
+    expect(checkouts[1].corpo).toMatchObject({
+      items: [{ id: "empresas-18000", quantity: 12 }],
+      customerId: "cust_org",
+      externalId: `empresa-${ORG.id}-primeira`,
+      metadata: { organizacao_id: ORG.id, assentos: "12" },
+      methods: ["PIX", "BOLETO", "CARD"],
     });
-    expect(opcoesItem).toEqual({ idempotencyKey: "empresa-item-in_novo" });
-    expect(chamada("products.create")).toBeTruthy(); // primeira fatura: cria o produto
-    expect(stripe.chamadas.map((c) => c[0]).slice(-2)).toEqual(["invoices.finalizeInvoice", "invoices.sendInvoice"]);
-
-    expect(banco.atualizados[0]).toMatchObject({ stripe_cliente_id: "cus_org", stripe_fatura_id: "in_novo", fatura_url: "https://invoice.stripe.com/i/in_novo" });
+    expect(checkouts[1].corpo?.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(banco.atualizados[0]).toMatchObject({ gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_novo", fatura_url: "https://app.abacatepay.com/pay/bill_novo" });
   });
 
-  it("fatura em aberto: reaproveita a mesma (não cobra duas vezes) e atualiza o cliente", async () => {
-    banco.org = { ...ORG, stripe_cliente_id: "cus_org", stripe_fatura_id: "in_aberta" };
-    stripe.faturaAnterior = { id: "in_aberta", status: "open", hosted_invoice_url: "https://invoice.stripe.com/i/in_aberta" };
-    expect(await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).toEqual({ ok: true, url: "https://invoice.stripe.com/i/in_aberta", reaproveitada: true });
-    expect(chamada("customers.update")?.[1]).toBe("cus_org");
-    expect(chamada("customers.create")).toBeUndefined();
-    expect(chamada("invoices.create")).toBeUndefined();
-    expect(chamada("invoices.sendInvoice")).toBeUndefined();
+  it("cobrança em aberto: reaproveita a mesma (não cobra duas vezes)", async () => {
+    banco.org = { ...ORG, gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_aberto" };
+    abacate.anterior = { id: "bill_aberto", url: "https://app.abacatepay.com/pay/bill_aberto", status: "PENDING" };
+    expect(await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).toEqual({ ok: true, url: "https://app.abacatepay.com/pay/bill_aberto", reaproveitada: true });
+    expect(chamada("/checkouts/get")!.rota).toBe("/checkouts/get?id=bill_aberto");
+    expect(chamada("/checkouts/create")).toBeUndefined();
   });
 
-  it("renovação (fatura anterior paga): nova fatura com outra chave de idempotência", async () => {
-    banco.org = { ...ORG, status: "ativa", stripe_cliente_id: "cus_org", stripe_fatura_id: "in_paga" };
-    stripe.faturaAnterior = { id: "in_paga", status: "paid" };
+  it("renovação (cobrança anterior paga): nova cobrança com outro externalId", async () => {
+    banco.org = { ...ORG, status: "ativa", gateway_cliente_id: "cust_org", gateway_fatura_id: "bill_pago" };
+    abacate.anterior = { id: "bill_pago", url: "https://app.abacatepay.com/pay/bill_pago", status: "PAID" };
     expect((await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).ok).toBe(true);
-    expect(chamada("invoices.create")?.[2]).toEqual({ idempotencyKey: `empresa-fatura-${ORG.id}-in_paga` });
+    expect(chamada("/checkouts/create")!.corpo).toMatchObject({ externalId: `empresa-${ORG.id}-bill_pago` });
   });
 
-  it("rascunho de uma tentativa que caiu no meio: termina de montar sem duplicar o item", async () => {
-    banco.org = { ...ORG, stripe_cliente_id: "cus_org", stripe_fatura_id: "in_rascunho" };
-    stripe.faturaAnterior = { id: "in_rascunho", status: "draft", lines: { data: [{ id: "il_1" }] } };
-    expect((await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).url).toBe("https://invoice.stripe.com/i/in_rascunho");
-    expect(chamada("invoices.create")).toBeUndefined();
-    expect(chamada("invoiceItems.create")).toBeUndefined();
-    expect(chamada("invoices.finalizeInvoice")?.[1]).toBe("in_rascunho");
+  it("boleto ainda não liberado na conta: segue com Pix e cartão", async () => {
+    abacate.boleto = false;
+    expect((await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).ok).toBe(true);
+    const ultimo = abacate.chamadas.filter((c) => c.rota === "/checkouts/create").at(-1)!;
+    expect(ultimo.corpo).toMatchObject({ methods: ["PIX", "CARD"] });
+    expect(ultimo.corpo).not.toHaveProperty("dueDate");
   });
 
-  it("organização cancelada, id inválido ou Stripe recusando: mensagem, sem gravar", async () => {
+  it("organização cancelada, id inválido ou AbacatePay recusando: mensagem, sem gravar", async () => {
     banco.org = { ...ORG, status: "cancelada" };
     expect((await gerarFatura({ ok: false }, formulario({ id: ORG.id }))).erro).toContain("cancelada");
     expect((await gerarFatura({ ok: false }, formulario({ id: "x" }))).erro).toBe("Organização inválida.");
     banco.org = { ...ORG };
-    const original = stripeFalso.invoices.create;
-    stripeFalso.invoices.create = async () => {
-      throw new Error("Invalid tax id");
-    };
+    abacate.recusar = "Invalid taxId";
     const r = await gerarFatura({ ok: false }, formulario({ id: ORG.id }));
-    stripeFalso.invoices.create = original;
-    expect(r).toEqual({ ok: false, erro: "O Stripe recusou: Invalid tax id" });
+    expect(r.ok).toBe(false);
+    expect(r.erro).toContain("A AbacatePay recusou:");
+    expect(r.erro).toContain("Invalid taxId");
     expect(banco.atualizados).toEqual([]);
   });
 });

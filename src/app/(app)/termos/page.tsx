@@ -87,7 +87,7 @@ const todasAsSecoes: Secao[] = [
           </li>
         </ul>
         <p>
-          O pagamento é processado pela Stripe. Os dados do cartão vão direto para ela; o {NOME_SITE} não vê nem guarda o número do cartão. O acesso
+          O pagamento é processado pela AbacatePay. Os dados do cartão vão direto para ela; o {NOME_SITE} não vê nem guarda o número do cartão. O acesso
           Pro começa quando o pagamento é confirmado (no Pix e no boleto, pode levar alguns minutos).
         </p>
         <p>

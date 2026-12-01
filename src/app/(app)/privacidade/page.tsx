@@ -32,7 +32,7 @@ const DADOS = TODOS_OS_DADOS.filter(([dado]) => B2B_NO_AR || !SO_B2B.some((t) =>
 const FORNECEDORES: [string, string][] = [
   ["Vercel", "hospedagem do site e estatísticas de visita agregadas (sem cookies de rastreamento)"],
   ["Supabase", "banco de dados e login por e-mail"],
-  ["Stripe", "pagamento com cartão e Pix (recebe os dados do cartão diretamente)"],
+  ["AbacatePay", "pagamento com Pix, cartão e boleto (recebe nome, e-mail, CPF/CNPJ e endereço, e os dados do cartão diretamente)"],
   ["Asaas", "emissão da nota fiscal (recebe nome, CPF/CNPJ, e-mail e endereço)"],
   ["Prefeitura e Receita (Emissor Nacional de NFS-e)", "registro oficial da nota fiscal"],
 ];
@@ -128,7 +128,7 @@ const todasAsSecoes: Secao[] = [
         </p>
         <p>
           Da empresa contratante guardamos razão social, CNPJ, endereço e os e-mails do financeiro e do gestor, para a cobrança, a nota fiscal e o acesso
-          ao painel. Esses dados vão para a Stripe (cobrança) e para o Asaas (nota fiscal).
+          ao painel. Esses dados vão para a AbacatePay (cobrança) e para o Asaas (nota fiscal).
         </p>
       </>
     ),
@@ -178,7 +178,7 @@ const todasAsSecoes: Secao[] = [
     titulo: "Transferência para fora do Brasil",
     conteudo: (
       <p>
-        Alguns fornecedores (como Vercel, Supabase e Stripe) guardam dados em servidores fora do Brasil, por exemplo nos Estados Unidos. Eles seguem
+        Alguns fornecedores (como Vercel e Supabase) guardam dados em servidores fora do Brasil, por exemplo nos Estados Unidos. Eles seguem
         contratos com cláusulas de proteção de dados, conforme o art. 33 da LGPD.
       </p>
     ),
@@ -254,7 +254,7 @@ export default function Pagina() {
       resumo={
         <p>
           <strong>Em resumo:</strong> sem conta, seus dados ficam só no seu navegador. Com conta, guardamos e-mail, nome e progresso; no pagamento,
-          CPF/CNPJ e endereço para a nota fiscal. O cartão vai direto para a Stripe. Não vendemos dados. Para ver, corrigir ou apagar seus dados,
+          CPF/CNPJ e endereço para a nota fiscal. O cartão vai direto para a AbacatePay. Não vendemos dados. Para ver, corrigir ou apagar seus dados,
           escreva para o e-mail de contato.
         </p>
       }

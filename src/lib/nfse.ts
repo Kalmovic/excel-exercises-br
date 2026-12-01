@@ -1,16 +1,17 @@
 import "server-only";
-import type Stripe from "stripe";
+import type { AvisoAbacate } from "./pagamento-abacate";
 
 /**
- * Nota fiscal de serviço (NFS-e) pelo Asaas, a cada pagamento confirmado no Stripe.
+ * Nota fiscal de serviço (NFS-e) pelo Asaas, a cada pagamento confirmado na AbacatePay.
  *
- * O caminho: o webhook do Stripe libera o Pro e chama `emitirNota`. Ela lê o
- * pagamento do aviso, pega CPF/CNPJ e endereço do cliente no Stripe (o checkout
- * pede os dois), cadastra o aluno no Asaas e pede a nota. O Asaas registra na
- * prefeitura e manda o PDF por e-mail ao aluno.
+ * O caminho: o webhook da AbacatePay libera o Pro e chama `emitirNota`. Ela lê o
+ * pagamento do aviso, pega CPF/CNPJ e endereço no NOSSO banco (o aluno informa
+ * no /assinar; a empresa, na proposta), cadastra o tomador no Asaas e pede a
+ * nota. O Asaas registra na prefeitura e manda o PDF por e-mail.
+ * (Os avisos da AbacatePay trazem o CPF mascarado: por isso os dados são nossos.)
  *
  * Idempotência: uma linha por pagamento em `notas_fiscais` (origem = id do
- * checkout ou da fatura). A nota no Asaas leva a mesma origem em
+ * checkout ou da cobrança). A nota no Asaas leva a mesma origem em
  * `externalReference`, então, mesmo se o servidor cair entre criar a nota e
  * gravar a linha, a próxima tentativa acha a nota em vez de criar outra.
  *
@@ -82,77 +83,90 @@ export type LinhaNota = {
   asaas_cliente: string | null;
   asaas_nota: string | null;
   erro: string | null;
+  criado_em?: string;
 };
 export interface RegistroNotas {
   buscar(origem: string): Promise<LinhaNota | null>;
   /** Cria ou atualiza pela origem. */
   salvar(linha: Partial<LinhaNota> & { origem: string }): Promise<void>;
+  /** As notas de um pagamento, da mais nova para a mais velha. */
   porPagamento(pagamento: string): Promise<LinhaNota[]>;
 }
 
 // ---------------------------------------------------------------------------
-// Do aviso do Stripe para o pagamento.
+// Do aviso da AbacatePay para o pagamento.
 
-const id = (x: string | { id: string } | null | undefined) => (x == null ? null : typeof x === "string" ? x : x.id);
-const data = (segundos: number) => new Date(segundos * 1000).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+const dataBR = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 const RODAPE = "Plataforma de exercícios de Excel com correção automática. planilhes.com.br";
+const maisMeses = (d: Date, meses: number) => {
+  const r = new Date(d);
+  r.setUTCMonth(r.getUTCMonth() + meses);
+  return r;
+};
+const texto = (x: unknown) => (typeof x === "string" && x ? x : null);
 
-export type Pagamento = { origem: string; usuario: string | null; cliente: string; valor: number; descricao: string; pagamento: string | null };
+/**
+ * `origem`: o que identifica a nota (único). `pagamento`: o checkout, para achar
+ * a nota quando chega o reembolso. `organizacao`: licença de empresa.
+ */
+export type Pagamento = { origem: string; usuario: string | null; organizacao: string | null; valor: number; descricao: string; pagamento: string | null };
+
+type DadosPagamento = AvisoAbacate["data"] & {
+  checkout?: { id?: string; amount?: number; paidAmount?: number | null } | null;
+  payment?: { id?: string; amount?: number; paidAmount?: number | null; createdAt?: string; updatedAt?: string } | null;
+};
 
 /** O que foi pago, para a nota. Null quando o aviso não é um pagamento do Pro (ou é de R$ 0, com cupom de 100%). */
-export async function pagamentoDoEvento(evento: Stripe.Event, stripe: Stripe): Promise<Pagamento | null> {
-  if (evento.type === "checkout.session.completed" || evento.type === "checkout.session.async_payment_succeeded") {
-    const s = evento.data.object;
-    const cliente = id(s.customer);
-    if (s.mode !== "payment" || s.payment_status !== "paid" || !cliente || !s.amount_total) return null;
-    const ate = new Date(evento.created * 1000);
-    ate.setFullYear(ate.getFullYear() + 1);
+export function pagamentoDoAviso(aviso: AvisoAbacate): Pagamento | null {
+  const d = aviso.data as DadosPagamento;
+  const meta = d.checkout?.metadata ?? {};
+  const checkout = texto(d.checkout?.id);
+  const quando = new Date(d.payment?.updatedAt ?? d.payment?.createdAt ?? Date.now());
+
+  if (aviso.event === "checkout.completed" && d.checkout?.frequency === "ONE_TIME" && checkout) {
+    const valor = (d.checkout.paidAmount ?? d.checkout.amount ?? 0) / 100;
+    if (!valor) return null;
+    const ate = dataBR(maisMeses(quando, 12));
+    const organizacao = texto(meta.organizacao_id);
+    if (organizacao)
+      return {
+        origem: checkout,
+        usuario: null,
+        organizacao,
+        valor,
+        pagamento: checkout,
+        descricao: `Planilhês Pro para empresas: ${Number(meta.assentos) || "?"} licenças, de ${dataBR(quando)} a ${ate}. ${RODAPE}`,
+      };
+    if (meta.plano !== "anual") return null;
     return {
-      origem: s.id,
-      usuario: s.metadata?.usuario_id ?? null,
-      cliente,
-      valor: s.amount_total / 100,
-      pagamento: id(s.payment_intent),
-      descricao: `Planilhês Pro anual: 12 meses de acesso, de ${data(evento.created)} a ${data(ate.getTime() / 1000)}. ${RODAPE}`,
+      origem: checkout,
+      usuario: texto(meta.usuario_id),
+      organizacao: null,
+      valor,
+      pagamento: checkout,
+      descricao: `Planilhês Pro anual: 12 meses de acesso, de ${dataBR(quando)} a ${ate}. ${RODAPE}`,
     };
   }
-  if (evento.type === "invoice.paid") {
-    const f = evento.data.object;
-    const cliente = id(f.customer);
-    if (!f.id || !cliente || !f.amount_paid) return null;
-    // O PaymentIntent da fatura: é por ele que o reembolso acha a nota para cancelar.
-    const pagamentoDaFatura = async () => id((await stripe.invoicePayments.list({ invoice: f.id!, limit: 1 }).catch(() => null))?.data[0]?.payment?.payment_intent ?? null);
-    // Licença de empresa (fatura avulsa do admin): a nota vai para o CNPJ do cliente.
-    if (f.metadata?.organizacao_id && !f.parent?.subscription_details?.subscription) {
-      const licencas = Number(f.metadata.assentos) || f.lines.data.reduce((s, l) => s + (l.quantity ?? 0), 0);
-      const pago = f.status_transitions?.paid_at ?? evento.created;
-      const ate = new Date(pago * 1000);
-      ate.setFullYear(ate.getFullYear() + 1);
-      return {
-        origem: f.id,
-        usuario: null,
-        cliente,
-        valor: f.amount_paid / 100,
-        pagamento: await pagamentoDaFatura(),
-        descricao: `Planilhês Pro para empresas: ${licencas} licenças, de ${data(pago)} a ${data(ate.getTime() / 1000)}. ${RODAPE}`,
-      };
-    }
-    const inicio = Math.min(...f.lines.data.map((l) => l.period?.start ?? Infinity));
-    const fim = Math.max(0, ...f.lines.data.map((l) => l.period?.end ?? 0));
+
+  // Mensal: uma nota por cobrança paga (a cobrança muda a cada mês; o checkout é sempre o da contratação).
+  if (aviso.event === "subscription.completed" || aviso.event === "subscription.renewed") {
+    const cobranca = texto(d.payment?.id);
+    const valor = (d.payment?.paidAmount ?? d.payment?.amount ?? 0) / 100;
+    if (!cobranca || !valor) return null;
     return {
-      origem: f.id,
-      usuario: f.parent?.subscription_details?.metadata?.usuario_id ?? null,
-      cliente,
-      valor: f.amount_paid / 100,
-      pagamento: await pagamentoDaFatura(),
-      descricao: `Assinatura Planilhês Pro mensal, de ${data(Number.isFinite(inicio) ? inicio : evento.created)} a ${data(fim || evento.created)}. ${RODAPE}`,
+      origem: cobranca,
+      usuario: texto(meta.usuario_id),
+      organizacao: null,
+      valor,
+      pagamento: checkout,
+      descricao: `Assinatura Planilhês Pro mensal, de ${dataBR(quando)} a ${dataBR(maisMeses(quando, 1))}. ${RODAPE}`,
     };
   }
   return null;
 }
 
 // ---------------------------------------------------------------------------
-// Quem recebe a nota (tomador), a partir do cliente no Stripe.
+// Quem recebe a nota (tomador): dados do nosso banco.
 
 export type Tomador = {
   nome: string;
@@ -165,24 +179,8 @@ export type Tomador = {
   bairro: string | null;
 };
 
-/** "Rua das Flores, 123" → rua e número. Sem número: "S/N". */
-export function separarNumero(linha: string): { endereco: string; numero: string } {
-  const m = linha.trim().match(/^(.*?)[,\s]+(?:n[º°o.]*\s*)?(\d+[a-z]?)\s*$/i);
-  return m && m[1] ? { endereco: m[1].trim(), numero: m[2] } : { endereco: linha.trim(), numero: "S/N" };
-}
-
-/**
- * CPF/CNPJ (o checkout do Stripe pede) e endereço com CEP (a prefeitura exige). Null se faltar algo.
- * O bairro só vem nos metadados (cliente de empresa, criado no admin): o endereço do Stripe não tem esse campo.
- */
-export function tomadorDoCliente(c: Stripe.Customer): Tomador | null {
-  const doc = c.tax_ids?.data.find((t) => t.type === "br_cpf" || t.type === "br_cnpj")?.value.replace(/\D/g, "");
-  const a = c.address;
-  const cep = a?.postal_code?.replace(/\D/g, "");
-  if (!doc || !a?.line1 || !cep || cep.length !== 8) return null;
-  const { endereco, numero } = separarNumero(a.line1);
-  return { nome: c.name || c.email || "Aluno Planilhês", cpfCnpj: doc, email: c.email, cep, endereco, numero, complemento: a.line2 || null, bairro: c.metadata?.bairro || null };
-}
+/** Acha o tomador do pagamento (aluno: dados_fiscais; empresa: organizacoes). Null se faltar. */
+export type BuscarTomador = (p: Pagamento) => Promise<Tomador | null>;
 
 async function clienteNoAsaas(t: Tomador, referencia: string): Promise<string> {
   const dados = {
@@ -214,23 +212,24 @@ export const asaasDeProducao = () => !config().url.includes("sandbox");
 
 /**
  * Emite a nota do pagamento deste aviso. Lança erro só quando vale tentar de
- * novo (Asaas fora do ar): aí o webhook responde 500 e o Stripe reenvia.
+ * novo (Asaas fora do ar): aí o webhook responde 500 e a AbacatePay reenvia.
  * Dado errado (CPF inválido, endereço incompleto) vira status "erro" na tabela,
  * para resolver à mão, sem repetir o aviso para sempre.
  */
 export async function emitirNota(
-  evento: Stripe.Event,
-  deps: { stripe: Stripe; registro: RegistroNotas; agora?: Date },
+  aviso: AvisoAbacate,
+  deps: { registro: RegistroNotas; tomador: BuscarTomador; agora?: Date },
 ): Promise<ResultadoNota> {
   // Trava: pagamento de teste nunca vira nota real, e pagamento real nunca vira nota de mentira.
-  // (Stripe de teste + Asaas de produção emitiria NFS-e de verdade para compras com o cartão 4242.)
-  if (Boolean(evento.livemode) !== asaasDeProducao()) {
+  // (AbacatePay no Modo Teste + Asaas de produção emitiria NFS-e de verdade para compras de teste.)
+  const producao = aviso.devMode === false;
+  if (producao !== asaasDeProducao()) {
     console.error(
-      JSON.stringify({ tipo: "nfse_modo_misturado", evento: evento.id, stripe: evento.livemode ? "producao" : "teste", asaas: asaasDeProducao() ? "producao" : "sandbox" }),
+      JSON.stringify({ tipo: "nfse_modo_misturado", evento: aviso.id, abacatepay: producao ? "producao" : "teste", asaas: asaasDeProducao() ? "producao" : "sandbox" }),
     );
     return "modo_misturado";
   }
-  const p = await pagamentoDoEvento(evento, deps.stripe);
+  const p = pagamentoDoAviso(aviso);
   if (!p) return "ignorada";
   const atual = await deps.registro.buscar(p.origem);
   if (atual && atual.status !== "pendente" && atual.status !== "erro") return "ja_emitida";
@@ -238,14 +237,13 @@ export async function emitirNota(
     await deps.registro.salvar({ origem: p.origem, usuario_id: p.usuario, pagamento: p.pagamento, valor: p.valor, descricao: p.descricao, status: "pendente" });
 
   try {
-    const cliente = await deps.stripe.customers.retrieve(p.cliente, { expand: ["tax_ids"] });
-    const tomador = cliente.deleted ? null : tomadorDoCliente(cliente);
+    const tomador = await deps.tomador(p);
     if (!tomador) {
-      await deps.registro.salvar({ origem: p.origem, status: "sem_dados", erro: "Cliente sem CPF/CNPJ ou endereço com CEP no Stripe." });
-      console.error(JSON.stringify({ tipo: "nfse_sem_dados", origem: p.origem, cliente: p.cliente }));
+      await deps.registro.salvar({ origem: p.origem, status: "sem_dados", erro: "Sem CPF/CNPJ ou endereço com CEP (dados_fiscais ou organização)." });
+      console.error(JSON.stringify({ tipo: "nfse_sem_dados", origem: p.origem, usuario: p.usuario, organizacao: p.organizacao }));
       return "sem_dados";
     }
-    const asaasCliente = await clienteNoAsaas(tomador, p.usuario ?? p.cliente);
+    const asaasCliente = await clienteNoAsaas(tomador, p.usuario ?? p.organizacao ?? p.origem);
     await deps.registro.salvar({ origem: p.origem, asaas_cliente: asaasCliente });
 
     // Nota já criada numa tentativa anterior? (achada pela origem)
@@ -283,14 +281,15 @@ export async function emitirNota(
   }
 }
 
-/** Reembolso ou contestação: cancela as notas daquele pagamento (PaymentIntent). */
+/**
+ * Reembolso ou contestação: cancela a nota mais recente daquele checkout.
+ * No anual e na empresa é a única; no mensal, é a do último mês (o reembolso
+ * vale para a última cobrança, e as notas dos meses anteriores continuam valendo).
+ */
 export async function cancelarNotas(pagamento: string, registro: RegistroNotas): Promise<number> {
-  let canceladas = 0;
-  for (const linha of await registro.porPagamento(pagamento)) {
-    if (linha.status !== "emitida" || !linha.asaas_nota) continue;
-    await asaas(`invoices/${linha.asaas_nota}/cancel`, { method: "POST" });
-    await registro.salvar({ origem: linha.origem, status: "cancelada" });
-    canceladas++;
-  }
-  return canceladas;
+  const linha = (await registro.porPagamento(pagamento)).find((l) => l.status === "emitida" && l.asaas_nota);
+  if (!linha) return 0;
+  await asaas(`invoices/${linha.asaas_nota}/cancel`, { method: "POST" });
+  await registro.salvar({ origem: linha.origem, status: "cancelada" });
+  return 1;
 }

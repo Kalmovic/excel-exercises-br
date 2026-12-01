@@ -83,14 +83,14 @@ export function FormProposta() {
   );
 }
 
-/** "Gerar e enviar fatura": cria (ou reaproveita) a fatura no Stripe e mostra o link. */
+/** "Gerar cobrança": cria (ou reaproveita) o checkout na AbacatePay e mostra o link para mandar ao financeiro. */
 export function BotaoFatura({ id, temFatura }: { id: string; temFatura: boolean }) {
   const [estado, acao, enviando] = useActionState<EstadoFatura, FormData>(gerarFatura, { ok: false });
   return (
     <form action={acao} className="space-y-1">
       <input type="hidden" name="id" value={id} />
       <button type="submit" disabled={enviando} className="rounded-md bg-violet-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50">
-        {enviando ? "Enviando…" : temFatura ? "Gerar e enviar fatura (de novo/renovação)" : "Gerar e enviar fatura"}
+        {enviando ? "Gerando…" : temFatura ? "Gerar cobrança (de novo/renovação)" : "Gerar cobrança"}
       </button>
       {estado.erro && (
         <p className="text-sm text-red-700" role="alert">
@@ -99,10 +99,10 @@ export function BotaoFatura({ id, temFatura }: { id: string; temFatura: boolean 
       )}
       {estado.ok && (
         <p className="text-sm text-success" role="status">
-          {estado.reaproveitada ? "Já havia uma fatura em aberto: é a mesma. " : "Fatura enviada ao e-mail financeiro. "}
+          {estado.reaproveitada ? "Já havia uma cobrança em aberto: é a mesma. " : "Cobrança criada. Mande o link ao e-mail financeiro. "}
           {estado.url && (
-            <a href={estado.url} target="_blank" rel="noreferrer" className="underline">
-              Abrir a fatura
+            <a data-testid="link-cobranca" href={estado.url} target="_blank" rel="noreferrer" className="underline">
+              Abrir a cobrança
             </a>
           )}
         </p>

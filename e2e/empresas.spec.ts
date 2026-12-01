@@ -4,10 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
  * Licenças para empresas: FORA DO AR até depois do lançamento (B2B_NO_AR em src/lib/site.ts).
  * Os testes do convite, do painel e das páginas estão no commit 03d29b1 (docs/BACKLOG.md).
  * Licenças para empresas. O servidor dos testes roda SEM Supabase (contas
- * desligadas) e sem Stripe: o convite e o painel mostram o aviso de contas
+ * desligadas) e sem AbacatePay: o convite e o painel mostram o aviso de contas
  * desligadas, e a parte que depende do banco (vagas, membros, remover) é coberta
  * pelos testes do banco (supabase/testes/empresas.sql) e pelos unitários
- * (actions com o Supabase/Stripe falsos e o painel renderizado com dados).
+ * (actions com o Supabase/AbacatePay falsos e o painel renderizado com dados).
  */
 
 const CODIGO = "0123456789abcdef0123456789abcdef";

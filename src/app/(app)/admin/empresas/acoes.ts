@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { ehAdmin } from "@/lib/admin";
 import { propostaSchema, type Organizacao } from "@/lib/empresas";
 import { gerarFaturaEmpresa } from "@/lib/fatura-empresa";
-import { clienteStripe, stripeConfigurado } from "@/lib/stripe";
+import { abacateConfigurado } from "@/lib/abacatepay";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 /**
@@ -39,7 +39,7 @@ export async function gerarFatura(_antes: EstadoFatura, formulario: FormData): P
   const id = String(formulario.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, erro: "Organização inválida." };
   if (!bancoLigado()) return { ok: false, erro: "Banco não configurado (SUPABASE_SECRET_KEY)." };
-  if (!stripeConfigurado()) return { ok: false, erro: "Stripe não configurado (STRIPE_SECRET_KEY)." };
+  if (!abacateConfigurado()) return { ok: false, erro: "AbacatePay não configurada (ABACATEPAY_API_KEY)." };
 
   const admin = supabaseAdmin();
   const { data: org, error } = await admin.from("organizacoes").select("*").eq("id", id).maybeSingle<Organizacao>();
@@ -47,10 +47,10 @@ export async function gerarFatura(_antes: EstadoFatura, formulario: FormData): P
   if (org.status === "cancelada") return { ok: false, erro: "Organização cancelada: crie uma proposta nova." };
 
   try {
-    const f = await gerarFaturaEmpresa(clienteStripe(), org);
+    const f = await gerarFaturaEmpresa(org);
     const { error: erroGravar } = await admin
       .from("organizacoes")
-      .update({ stripe_cliente_id: f.cliente, stripe_fatura_id: f.fatura, fatura_url: f.url, atualizado_em: new Date().toISOString() })
+      .update({ gateway_cliente_id: f.cliente, gateway_fatura_id: f.fatura, fatura_url: f.url, atualizado_em: new Date().toISOString() })
       .eq("id", id);
     // A fatura já foi enviada: avisa, mas mostra o link (clicar de novo reaproveita a mesma fatura).
     if (erroGravar) console.error(JSON.stringify({ tipo: "erro_gravar_fatura_empresa", id, mensagem: erroGravar.message }));
@@ -59,6 +59,6 @@ export async function gerarFatura(_antes: EstadoFatura, formulario: FormData): P
     return { ok: true, url: f.url, reaproveitada: f.reaproveitada };
   } catch (e) {
     console.error(JSON.stringify({ tipo: "erro_fatura_empresa", id, mensagem: String(e) }));
-    return { ok: false, erro: `O Stripe recusou: ${(e as Error).message ?? "erro desconhecido"}` };
+    return { ok: false, erro: `A AbacatePay recusou: ${(e as Error).message ?? "erro desconhecido"}` };
   }
 }

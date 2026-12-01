@@ -2,7 +2,7 @@
 
 ## Empresas e universidades (B2B)
 
-Está tudo pronto no código (proposta no admin, fatura no Stripe, convite, painel do gestor; ver
+Está tudo pronto no código (proposta no admin, cobrança na AbacatePay, convite, painel do gestor; ver
 `docs/EMPRESAS.md`), mas **fora do ar**: `B2B_NO_AR = false` em `src/lib/site.ts`. Com isso, `/empresas`,
 `/universidades`, `/convite/...` e `/empresa` dão 404 e somem do menu, da home, da página do Pro, do sitemap,
 dos Termos e da Privacidade. O admin (`/admin/empresas`) continua funcionando.

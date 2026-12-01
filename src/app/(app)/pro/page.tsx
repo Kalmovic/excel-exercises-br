@@ -10,7 +10,7 @@ import { IlustracaoDinamica, LICAO_DINAMICA } from "@/components/publico/Ilustra
 import { MODULOS, exerciciosDoModulo, questoesDaLicao, testeDoModulo } from "@/content";
 import { numerosDoConteudo } from "@/lib/numeros";
 import { contasLigadas } from "@/lib/supabase/config";
-import { stripeConfigurado } from "@/lib/stripe";
+import { abacateConfigurado } from "@/lib/abacatepay";
 import { B2B_NO_AR, NOME_DESAFIO, PRECO, economiaAnual, reais } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ const PERGUNTAS: [string, string][] = [
     `Você tem ${PRECO.garantiaDias} dias para testar. Se não gostar, é só pedir pelo e-mail e devolvemos o valor inteiro, sem perguntas.`,
   ],
   ["Consigo cancelar quando quiser?", "Sim. No mensal, você cancela a renovação em Minha conta, num clique, e continua Pro até o fim do mês já pago. O anual não renova sozinho."],
-  ["Quais as formas de pagamento?", "Cartão de crédito: o mensal renova sozinho e o anual dá para parcelar. O pagamento é feito no Stripe, usado por milhões de empresas: o Planilhês não vê nem guarda os dados do seu cartão."],
+  ["Quais as formas de pagamento?", "O mensal é no cartão de crédito e renova sozinho. O anual é no Pix ou no cartão, em até 12x. O pagamento é feito na AbacatePay, uma plataforma de pagamentos brasileira: o Planilhês não vê nem guarda os dados do seu cartão."],
   [
     "Tem tabela dinâmica, gráfico e as outras ferramentas?",
     "Tem, e na própria planilha, como no Excel: tabela dinâmica (arrastando os campos), gráficos, formatação condicional, filtro e classificar, validação de dados com lista suspensa e fórmulas entre abas. A correção confere o resultado, não o caminho.",
@@ -95,8 +95,8 @@ const PARA_QUEM = [
 const NAO_E = ["Prefere só assistir aulas em vídeo"];
 
 export default function Pro() {
-  // Variáveis do Stripe lidas no build: sem elas, os botões viram "em breve".
-  const aVenda = stripeConfigurado();
+  // Chave da AbacatePay lida no build: sem elas, os botões viram "em breve".
+  const aVenda = abacateConfigurado();
   const n = numerosDoConteudo();
 
   return (
@@ -439,7 +439,7 @@ export default function Pro() {
               {reais(PRECO.anualPorMes)}
               <span className="text-lg font-medium text-muted">/mês</span>
             </p>
-            <p className="mt-1 text-sm text-muted">{reais(PRECO.anual)} de uma vez, no cartão (dá para parcelar). 12 meses de acesso, sem renovação automática.</p>
+            <p className="mt-1 text-sm text-muted">{reais(PRECO.anual)} no Pix ou no cartão em até {PRECO.parcelasAnual}x. 12 meses de acesso, sem renovação automática.</p>
             <div className="mt-auto pt-6">
               <Cta aVenda={aVenda} plano="anual" largo>
                 Assinar o anual

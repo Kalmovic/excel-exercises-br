@@ -8,7 +8,7 @@ import { supabaseServidor } from "./supabase/servidor";
  * Lê a sessão do cookie (por isso a página precisa de <Suspense> em volta) e
  * pergunta ao banco pela função `tem_acesso_pro`, a regra única do Pro:
  * assinatura própria com `acesso_ate` no futuro (gravado pelo webhook do
- * Stripe) OU membro de organização com licença em vigor (empresas).
+ * AbacatePay) OU membro de organização com licença em vigor (empresas).
  *
  * Se a função falhar (banco instável, migration ainda não aplicada), cai na
  * regra antiga, só a assinatura própria: quem pagou não perde o acesso.

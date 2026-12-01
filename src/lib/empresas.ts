@@ -4,7 +4,7 @@ import { NOME_SITE, PRECO_EMPRESAS } from "./site";
 /**
  * Licenças para empresas (B2B): regras e textos que valem no servidor e no
  * navegador. Venda só por proposta: o dono cria a organização no admin, manda a
- * fatura (Stripe) e o link de convite. Ver docs/EMPRESAS.md.
+ * cobrança (AbacatePay) e o link de convite. Ver docs/EMPRESAS.md.
  */
 
 /** Preço padrão da proposta: R$ 15/pessoa/mês em contrato anual. */
@@ -27,12 +27,12 @@ export function cnpjValido(valor: string): boolean {
   return d.endsWith(`${d1}${d2}`);
 }
 
-/** "11222333000181" -> "11.222.333/0001-81" (o formato que o Stripe aceita em br_cnpj). */
+/** "11222333000181" -> "11.222.333/0001-81". */
 export const formatarCnpj = (valor: string) =>
   apenasDigitos(valor).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 
-const texto = (min: number, max: number, msg: string) => z.string().trim().min(min, msg).max(max, msg);
-const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+export const texto = (min: number, max: number, msg: string) => z.string().trim().min(min, msg).max(max, msg);
+export const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 
 /** Formulário "Nova proposta" do admin. */
 export const propostaSchema = z.object({
@@ -76,8 +76,8 @@ export type Organizacao = Proposta & {
   acesso_ate: string | null;
   codigo_convite: string;
   gestor_id: string | null;
-  stripe_cliente_id: string | null;
-  stripe_fatura_id: string | null;
+  gateway_cliente_id: string | null;
+  gateway_fatura_id: string | null;
   fatura_url: string | null;
   criado_em: string;
 };

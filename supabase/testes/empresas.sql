@@ -29,7 +29,7 @@ begin
     insert into auth.users (id, email, aud, role, email_confirmed_at) values (extras[i], 'extra' || i || '@empresa.invalid', 'authenticated', 'authenticated', now());
   end loop;
 
-  insert into public.organizacoes (nome, cnpj, email_financeiro, cep, logradouro, numero, bairro, cidade, uf, assentos, preco_por_pessoa_ano, gestor_email, stripe_cliente_id)
+  insert into public.organizacoes (nome, cnpj, email_financeiro, cep, logradouro, numero, bairro, cidade, uf, assentos, preco_por_pessoa_ano, gestor_email, gateway_cliente_id)
     values ('Empresa Teste Ltda', '11222333000181', 'financeiro@empresa.invalid', '20040002', 'Av. Rio Branco', '1', 'Centro', 'Rio de Janeiro', 'RJ', 5, 180, 'gestora@empresa.invalid', 'cus_org')
     returning id, codigo_convite into org, codigo;
   if codigo !~ '^[0-9a-f]{32}$' then raise exception 'FALHA 1: código de convite fraco: %', codigo; end if;
