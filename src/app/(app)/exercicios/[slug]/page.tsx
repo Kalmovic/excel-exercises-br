@@ -79,8 +79,8 @@ export default async function PaginaExercicio({ params }: PageProps<"/exercicios
         </Link>{" "}
         / {ex.extra ? "Prática extra" : licao ? `Lição ${exercicioPorSlug(licao.slug)?.ordem}` : `Exercício ${ex.ordem}`}
         {ex.plano === "pro" && (
-          <span className="ml-2 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-ink" title="Aberto para todos durante os testes">
-            Pro · aberto nos testes
+          <span className="ml-2 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-ink" title="Lição do plano Pro">
+            Pro
           </span>
         )}
       </nav>
