@@ -85,7 +85,7 @@ export function AcoesCabecalho({ nav }: { nav: Item[] }) {
   return (
     <div className="flex items-center gap-3 text-sm font-medium sm:gap-4">
       {!pro && (
-        <Link href="/pro" className="hidden font-semibold whitespace-nowrap text-success hover:underline sm:inline" data-testid="seja-pro">
+        <Link href="/pro" className="hidden font-semibold whitespace-nowrap text-success hover:underline xl:inline" data-testid="seja-pro">
           Seja Pro
         </Link>
       )}

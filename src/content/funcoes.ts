@@ -201,3 +201,37 @@ export function praticasDaFuncao(f: Pick<FuncaoGuia, "ingles">, limite = 4): Pra
       };
     });
 }
+
+/**
+ * A lição da trilha para treinar o que uma questão cobra (resultado do
+ * simulado): entre as funções da solução, a mais avançada (a que aparece mais
+ * tarde na trilha), e a primeira lição dela. Sem função (conta simples,
+ * formatação): null, e o resultado leva à trilha.
+ */
+export function licaoParaTreinar(q: Exercicio): Pratica | null {
+  const funcoes = [...new Set(formulasDaSolucao(q).flatMap((f) => funcoesUsadas(f)))];
+  let melhor: { pratica: Pratica; pos: number } | null = null;
+  for (const ingles of funcoes) {
+    const primeira = exercicios.find(
+      (e) => !e.extra && temPaginaDeExercicio(e) && formulasDaSolucao(e).some((f) => funcoesUsadas(f).includes(ingles)),
+    );
+    const destino = primeira && (primeira.licao ? exercicioPorSlug(primeira.licao) : primeira);
+    if (!destino || !temPaginaDeExercicio(destino)) continue;
+    const pos = posicao.get(destino.slug) ?? 0;
+    if (melhor && melhor.pos >= pos) continue;
+    const m = moduloPorSlug(destino.modulo);
+    melhor = {
+      pos,
+      pratica: { slug: destino.slug, titulo: destino.titulo, modulo: m ? `Módulo ${m.numero}: ${m.titulo}` : destino.modulo, gratis: destino.plano === "free", extra: false },
+    };
+  }
+  return melhor?.pratica ?? null;
+}
+
+/** A lição (ou exercício) com esse slug, no formato de Pratica. */
+export function praticaPorSlug(slug: string): Pratica | null {
+  const e = exercicioPorSlug(slug);
+  if (!e || !temPaginaDeExercicio(e)) return null;
+  const m = moduloPorSlug(e.modulo);
+  return { slug: e.slug, titulo: e.titulo, modulo: m ? `Módulo ${m.numero}: ${m.titulo}` : e.modulo, gratis: e.plano === "free", extra: !!e.extra };
+}

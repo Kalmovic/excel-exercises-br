@@ -60,3 +60,20 @@ export const SIMULADOS: Simulado[] = [
 ];
 
 export const simuladoPorSlug = (slug: string) => SIMULADOS.find((s) => s.slug === slug);
+
+/**
+ * Lição para treinar, quando o automático (a função mais avançada da solução,
+ * licaoParaTreinar) não acerta: contas sem função, $, formatação, ou a função
+ * de fora (SEERRO, ARRED) mais importante que a de dentro.
+ */
+export const TREINO_MANUAL: Record<string, string> = {
+  "sim-basico-1": "primeira-formula",
+  "sim-basico-2": "soma-total-de-vendas",
+  "sim-basico-3": "comissao-com-cifrao",
+  "sim-basico-5": "comissao-com-cifrao",
+  "sim-basico-7": "formato-moeda",
+  "sim-basico-8": "juntar-nome-e-sobrenome-com-espaco",
+  "sim-intermediario-5": "comissao-com-cifrao",
+  "sim-avancado-3": "seerro-preco-medio",
+  "sim-avancado-8": "arred-parcelas-que-fecham",
+};

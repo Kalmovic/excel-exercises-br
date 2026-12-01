@@ -6,7 +6,6 @@ import type { Simulado } from "@/content/simulados";
 import { registrar } from "@/lib/eventos";
 import { registrarTeste } from "@/lib/testes";
 import SimuladorCarregavel from "./SimuladorCarregavel";
-import { TextoRico } from "./TextoRico";
 
 type Fase = { tipo: "regras" } | { tipo: "prova"; inicio: number } | { tipo: "fim"; acertos: boolean[]; segundos: number; noTempo: boolean };
 
@@ -17,7 +16,10 @@ const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${St
  * correção só na entrega. As questões ficam montadas (Activity), então a
  * resposta de cada uma continua lá quando o aluno volta.
  */
-export function SimuladoVaga({ simulado }: { simulado: Simulado }) {
+/** Lição para treinar cada tarefa (por slug), calculada no servidor. */
+export type Treinos = Record<string, { href: string; titulo: string; modulo: string } | null>;
+
+export function SimuladoVaga({ simulado, treinos }: { simulado: Simulado; treinos: Treinos }) {
   const [fase, setFase] = useState<Fase>({ tipo: "regras" });
   const [rodada, setRodada] = useState(0);
 
@@ -50,6 +52,7 @@ export function SimuladoVaga({ simulado }: { simulado: Simulado }) {
   return (
     <Resultado
       simulado={simulado}
+      treinos={treinos}
       acertos={fase.acertos}
       segundos={fase.segundos}
       noTempo={fase.noTempo}
@@ -227,8 +230,10 @@ function Resultado({
   segundos,
   noTempo,
   onRefazer,
+  treinos,
 }: {
   simulado: Simulado;
+  treinos: Treinos;
   acertos: boolean[];
   segundos: number;
   noTempo: boolean;
@@ -259,31 +264,33 @@ function Resultado({
       </div>
       <div className="space-y-6 p-6 sm:p-10">
         <ol className="divide-y divide-line rounded-2xl border border-line" data-testid="tarefas-resultado">
-          {s.questoes.map((q, i) => (
-            <li key={q.slug}>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
-                  <span
-                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white ${acertos[i] ? "bg-success" : "bg-red-500"}`}
-                    aria-label={acertos[i] ? "acertou" : "errou"}
+          {s.questoes.map((q, i) => {
+            const treino = treinos[q.slug];
+            return (
+              <li key={q.slug} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+                <span
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white ${acertos[i] ? "bg-success" : "bg-red-500"}`}
+                  aria-label={acertos[i] ? "acertou" : "errou"}
+                >
+                  {acertos[i] ? "✓" : "✗"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  {i + 1}. {q.titulo}
+                </span>
+                {/* Sem a resposta: quem errou vai treinar o assunto e tenta o simulado de novo. */}
+                {!acertos[i] && (
+                  <Link
+                    href={treino?.href ?? "/trilha"}
+                    className="text-sm font-medium text-success hover:underline"
+                    title={treino ? `${treino.modulo}: ${treino.titulo}` : undefined}
+                    data-testid="treinar-tarefa"
                   >
-                    {acertos[i] ? "✓" : "✗"}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    {i + 1}. {q.titulo}
-                  </span>
-                  <span className="text-sm text-success group-open:hidden">Ver resolução</span>
-                </summary>
-                <div className="space-y-1.5 px-4 pb-4 pl-14 text-sm text-zinc-700">
-                  {q.explicacao.map((p, j) => (
-                    <p key={j}>
-                      <TextoRico texto={p} />
-                    </p>
-                  ))}
-                </div>
-              </details>
-            </li>
-          ))}
+                    {treino ? `Treinar: ${treino.titulo.split(":")[0]}` : "Treinar na trilha"} →
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ol>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={onRefazer} className="rounded-lg bg-ink px-5 py-3 font-semibold text-white hover:bg-ink-soft">

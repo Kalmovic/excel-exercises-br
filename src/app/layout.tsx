@@ -22,6 +22,7 @@ const NAV = [
   { href: "/desafio", rotulo: "Desafio do dia" },
   { href: "/trilha", rotulo: "Trilha" },
   { href: "/concurso", rotulo: "Concursos" },
+  { href: "/simulado", rotulo: "Simulado de vaga" },
   { href: "/#precos", rotulo: "Preços" },
   ...(B2B_NO_AR ? [{ href: "/empresas", rotulo: "Para empresas" }] : []),
 ];

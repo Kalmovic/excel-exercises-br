@@ -39,6 +39,10 @@ test("simulado de vaga: tempo, ir e voltar sem perder a resposta, nota só na en
   await expect(resultado).toContainText("2 de 8 tarefas certas");
   await expect(resultado).toContainText("Ainda não");
   await expect(page.getByTestId("tarefas-resultado").getByLabel("acertou")).toHaveCount(2);
+  // Sem a resposta: cada tarefa errada leva a uma lição da trilha para treinar.
+  await expect(resultado).not.toContainText("=SOMASE");
+  await expect(page.getByTestId("treinar-tarefa")).toHaveCount(6);
+  await expect(page.getByTestId("treinar-tarefa").first()).toHaveAttribute("href", /^\/exercicios\//);
 
   // O melhor resultado aparece na lista de níveis
   await page.getByRole("link", { name: "Outros níveis" }).click();

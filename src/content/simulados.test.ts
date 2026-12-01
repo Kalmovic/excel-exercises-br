@@ -44,3 +44,15 @@ describe.each(todas)("%s", (_, q) => {
       expect(corrigir(q, p).ok).toBe(false);
     });
 });
+
+describe("treino depois do simulado", async () => {
+  const { licaoParaTreinar, praticaPorSlug } = await import("./funcoes");
+  const { TREINO_MANUAL } = await import("./simulados");
+  it("toda questão leva a uma lição da trilha que existe", () => {
+    for (const s of SIMULADOS)
+      for (const q of s.questoes) {
+        const t = TREINO_MANUAL[q.slug] ? praticaPorSlug(TREINO_MANUAL[q.slug]) : licaoParaTreinar(q);
+        expect(t, q.slug).not.toBeNull();
+      }
+  });
+});
