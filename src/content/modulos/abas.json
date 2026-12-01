@@ -132,7 +132,7 @@
     "modulo": "abas",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Média de outra aba",
     "enunciado": [
@@ -317,7 +317,7 @@
     "modulo": "abas",
     "ordem": 13,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Três abas numa fórmula",
     "enunciado": [
@@ -563,7 +563,7 @@
     "modulo": "abas",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: aba com espaço no nome",
     "enunciado": [
@@ -684,7 +684,7 @@
     "modulo": "abas",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Como escrever a referência?",
     "enunciado": [

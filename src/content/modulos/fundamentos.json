@@ -1001,7 +1001,7 @@
     "modulo": "fundamentos",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "SOMA do 1º trimestre",
     "enunciado": [
@@ -1116,7 +1116,7 @@
     "modulo": "fundamentos",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "SOMA do 2º trimestre",
     "enunciado": [
@@ -1231,7 +1231,7 @@
     "modulo": "fundamentos",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: a SOMA que deu 2.520",
     "enunciado": [
@@ -1351,7 +1351,7 @@
     "modulo": "fundamentos",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

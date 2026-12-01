@@ -45,7 +45,7 @@ const todasAsSecoes: Secao[] = [
         </p>
         <ul>
           <li>
-            <strong>Grátis:</strong> sem cadastro, a primeira lição de cada módulo, o desafio do dia e as páginas abertas. O progresso fica salvo no
+            <strong>Grátis:</strong> sem cadastro, o módulo Intro, o primeiro exercício de cada módulo, o desafio do dia e as páginas abertas. O progresso fica salvo no
             seu navegador.
           </li>
           <li>
@@ -249,7 +249,7 @@ export default function Pagina() {
       titulo="Termos de uso"
       resumo={
         <p>
-          <strong>Em resumo:</strong> a primeira lição de cada módulo é grátis. O Pro custa {reais(PRECO.mensal)}/mês ou {reais(PRECO.anual)}/ano, tem
+          <strong>Em resumo:</strong> o Intro e o primeiro exercício de cada módulo são grátis. O Pro custa {reais(PRECO.mensal)}/mês ou {reais(PRECO.anual)}/ano, tem
           garantia de {PRECO.garantiaDias} dias com reembolso integral, e o mensal se cancela em um clique. A conta é pessoal e o certificado vale como
           certificado livre de curso online.
         </p>

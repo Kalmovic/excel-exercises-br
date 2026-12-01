@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SimuladoVaga } from "@/components/simulador/SimuladoVaga";
+import { PortaoSimulado } from "@/components/simulador/PortaoPro";
 import { licaoParaTreinar, praticaPorSlug } from "@/content/funcoes";
 import { SIMULADOS, TREINO_MANUAL, simuladoPorSlug } from "@/content/simulados";
 
@@ -41,7 +41,7 @@ export default async function Pagina({ params }: PageProps<"/simulado/[nivel]">)
           {s.cenario}: {s.questoes.length} tarefas em {s.minutos} minutos.
         </p>
       </header>
-      <SimuladoVaga simulado={{ ...s, questoes: s.questoes.map((q) => ({ ...q, explicacao: [] })) }} treinos={treinos} />
+      <PortaoSimulado nivel={s.slug} treinos={treinos} />
     </div>
   );
 }

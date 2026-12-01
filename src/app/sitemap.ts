@@ -33,9 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.5,
     })),
-    // Só exercícios grátis: os pagos não têm página pública.
+    // Todas as lições, grátis e Pro: o enunciado é público (a planilha da Pro é do assinante).
     ...exercicios
-      .filter((e) => e.plano === "free" && temPaginaDeExercicio(e))
+      .filter((e) => temPaginaDeExercicio(e))
       .map((e) => ({
         url: `${URL_SITE}/exercicios/${e.slug}`,
         lastModified: agora,

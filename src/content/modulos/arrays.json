@@ -605,7 +605,7 @@
     "modulo": "arrays",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "FILTRO: as vendas da Ana",
     "enunciado": [
@@ -794,7 +794,7 @@
     "modulo": "arrays",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "FILTRO com comparação",
     "enunciado": [
@@ -989,7 +989,7 @@
     "modulo": "arrays",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: a região que não existe",
     "enunciado": [
@@ -1163,7 +1163,7 @@
     "modulo": "arrays",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

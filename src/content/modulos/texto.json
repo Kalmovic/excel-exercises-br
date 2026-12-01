@@ -661,7 +661,7 @@
     "modulo": "texto",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Juntar: rua e número",
     "enunciado": [
@@ -732,7 +732,7 @@
     "modulo": "texto",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Juntar: cidade e UF",
     "enunciado": [
@@ -803,7 +803,7 @@
     "modulo": "texto",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: dois espaços no meio",
     "enunciado": [
@@ -880,7 +880,7 @@
     "modulo": "texto",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

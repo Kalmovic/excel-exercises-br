@@ -1788,7 +1788,7 @@
     "modulo": "logica",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "SE: maior ou menor de idade",
     "enunciado": [
@@ -1864,7 +1864,7 @@
     "modulo": "logica",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "SE com números: frete",
     "enunciado": [
@@ -1942,7 +1942,7 @@
     "modulo": "logica",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: o #NOME? do SE",
     "enunciado": [
@@ -2022,7 +2022,7 @@
     "modulo": "logica",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

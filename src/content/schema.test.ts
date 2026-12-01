@@ -68,12 +68,14 @@ describe("lições de 5 questões e teste do módulo", () => {
   const comLicoes = MODULOS.slice(1).map((m) => m.slug);
   const comTeste = MODULOS.map((m) => m.slug);
 
-  it("cada lição tem as 5 etapas, com o mesmo plano da principal", () => {
+  it("cada lição tem as 5 etapas; grátis só a 1ª etapa da 1ª lição do módulo", () => {
     for (const m of comLicoes)
       for (const l of exerciciosDoModulo(m)) {
         const q = questoesDaLicao(l.slug);
         expect(q.map((x) => x.etapa), l.slug).toEqual([1, 2, 3, 4, 5]);
-        expect(q.every((x) => x.plano === l.plano), l.slug).toBe(true);
+        // A amostra grátis do módulo é a principal da lição 1; as outras etapas são do Pro.
+        expect(q.slice(1).every((x) => x.plano === "pro"), l.slug).toBe(true);
+        expect(q[0].plano, l.slug).toBe(l === exerciciosDoModulo(m)[0] ? "free" : "pro");
         expect(q[4].type, l.slug).toBe("multiple_choice");
       }
   });

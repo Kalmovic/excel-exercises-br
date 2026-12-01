@@ -492,7 +492,7 @@
     "modulo": "datas",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "HOJE: dias desde a compra",
     "enunciado": [
@@ -557,7 +557,7 @@
     "modulo": "datas",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Vencida ou em dia",
     "enunciado": [
@@ -630,7 +630,7 @@
     "modulo": "datas",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: o #NOME? do HOJE",
     "enunciado": [
@@ -706,7 +706,7 @@
     "modulo": "datas",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

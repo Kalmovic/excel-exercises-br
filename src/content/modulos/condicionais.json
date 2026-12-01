@@ -2281,7 +2281,7 @@
     "modulo": "condicionais",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "CONT.VALORES dos status",
     "enunciado": [
@@ -2458,7 +2458,7 @@
     "modulo": "condicionais",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "CONT.NÚM: só os números",
     "enunciado": [
@@ -2635,7 +2635,7 @@
     "modulo": "condicionais",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: 8 vendas que eram 7",
     "enunciado": [
@@ -2816,7 +2816,7 @@
     "modulo": "condicionais",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

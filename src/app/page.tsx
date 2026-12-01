@@ -51,7 +51,7 @@ const NUMEROS = numerosDoConteudo();
 
 const PLANO_GRATIS = [
   "Módulo Intro completo",
-  "1ª lição de cada módulo",
+  "1º exercício de cada módulo",
   `${NOME_DESAFIO}, todo dia`,
   "Ofensiva de dias seguidos",
   "Solução comentada do desafio de ontem",
@@ -86,7 +86,7 @@ const FAQ = [
   ["Serve para quem nunca usou Excel?", "Sim. O Módulo 0 (Intro) começa do zero: o que é uma célula, como selecionar, editar e escrever a primeira fórmula."],
   ["As fórmulas são em português ou em inglês?", "Em português, como no Excel brasileiro: PROCV, SOMA, SE, com ponto e vírgula separando os argumentos e vírgula nos decimais."],
   ["Funciona para concurso que cobra LibreOffice Calc?", "As fórmulas básicas são praticamente iguais no Calc em português, mas os exercícios seguem o Excel. Questões específicas de Calc estão nos planos da trilha de concurso do Pro."],
-  ["Quanto custa?", `O Intro completo, o desafio diário, a ofensiva e a 1ª lição de cada módulo são grátis. O Pro vai custar ${reais(PRECO.anualPorMes)} por mês no plano anual (${reais(PRECO.anual)}, em até ${PRECO.parcelasAnual}x no cartão) ou ${reais(PRECO.mensal)} no mensal. Há garantia de ${PRECO.garantiaDias} dias. Durante os testes, tudo está aberto e nada é cobrado.`],
+  ["Quanto custa?", `O Intro completo, o desafio diário, a ofensiva e o 1º exercício de cada módulo são grátis. O Pro custa ${reais(PRECO.anualPorMes)} por mês no plano anual (${reais(PRECO.anual)}, em até ${PRECO.parcelasAnual}x no cartão) ou ${reais(PRECO.mensal)} no mensal. Há garantia de ${PRECO.garantiaDias} dias.`],
 ];
 
 function Check() {
@@ -187,7 +187,7 @@ export default function Landing() {
                   {m.gratis ? (
                     <span className="rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-semibold text-success">Grátis</span>
                   ) : (
-                    <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Pro · 1ª lição grátis</span>
+                    <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Pro · 1º exercício grátis</span>
                   )}
                 </div>
                 <p className="mb-1 font-semibold">{m.titulo}</p>

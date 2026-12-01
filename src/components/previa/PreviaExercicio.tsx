@@ -9,7 +9,7 @@ import { montarGrade } from "./montar";
  * HTML (Google, sem JavaScript, conexão lenta) e é trocado pelo simulador
  * quando o motor de fórmulas termina de carregar. Imita o layout do Simulador.
  */
-export function PreviaExercicio({ exercicio: ex }: { exercicio: Exercicio }) {
+export function PreviaExercicio({ exercicio: ex, trancada = false }: { exercicio: Exercicio; trancada?: boolean }) {
   const alvos = descricaoAlvos(ex);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6" data-testid="previa-exercicio">
@@ -25,7 +25,7 @@ export function PreviaExercicio({ exercicio: ex }: { exercicio: Exercicio }) {
                 fx
               </span>
             </div>
-            <p className="min-h-5 text-sm text-zinc-500">Carregando a planilha…</p>
+            <p className="min-h-5 text-sm text-zinc-500">{trancada ? "" : "Carregando a planilha…"}</p>
           </div>
         )}
         {ex.type === "multiple_choice" ? (

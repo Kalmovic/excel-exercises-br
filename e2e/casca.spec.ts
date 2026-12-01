@@ -126,7 +126,7 @@ test("home e /pro: os números vêm do conteúdo", async ({ page }) => {
   const n = await modulos.count();
   expect(n).toBeGreaterThanOrEqual(15);
   await expect(page.getByTestId("modulo-home-casos")).toContainText(`Módulo ${n - 1}`);
-  await expect(page.getByTestId("planos")).toContainText("1ª lição de cada módulo");
+  await expect(page.getByTestId("planos")).toContainText("1º exercício de cada módulo");
   await expect(page.getByTestId("planos")).toContainText("Progresso salvo no seu navegador");
 
   await page.goto("/pro");

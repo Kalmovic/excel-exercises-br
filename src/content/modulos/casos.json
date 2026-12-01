@@ -703,7 +703,7 @@
     "modulo": "casos",
     "ordem": 12,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Comissão de uma venda pequena",
     "enunciado": [
@@ -819,7 +819,7 @@
     "modulo": "casos",
     "ordem": 13,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Comissão de uma venda grande",
     "enunciado": [
@@ -935,7 +935,7 @@
     "modulo": "casos",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: o salto da comissão",
     "enunciado": [
@@ -983,7 +983,7 @@
     "modulo": "casos",
     "ordem": 15,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

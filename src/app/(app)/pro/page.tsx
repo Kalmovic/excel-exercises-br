@@ -115,7 +115,7 @@ export default function Pro() {
               Assinar o Pro
             </Cta>
             <a href="#amostra" className="rounded-lg border border-ink bg-surface px-6 py-3.5 font-semibold hover:bg-bg">
-              Testar uma lição grátis
+              Testar um exercício grátis
             </a>
           </div>
           <div className="flex items-center gap-4">
@@ -403,14 +403,14 @@ export default function Pro() {
               {(
                 [
                   ["Módulo Intro, do zero à primeira fórmula", true, true],
-                  ["1ª lição de cada módulo", true, true],
+                  ["1º exercício de cada módulo", true, true],
                   [`${NOME_DESAFIO} e ofensiva`, true, true],
                   contasLigadas()
                     ? ["Progresso salvo na conta, em qualquer aparelho", true, true]
                     : ["Progresso salvo neste navegador (contas em breve)", true, true],
-                  [`Todas as lições dos ${n.modulos} módulos (${n.questoesLicao} questões de lição)`, "1ª lição", true],
+                  [`Todas as lições dos ${n.modulos} módulos (${n.questoesLicao} questões de lição)`, "1 por módulo", true],
                   [`Teste de cada módulo (${n.testes} testes)`, n.testesPro < n.testes ? "só o do Intro" : false, true],
-                  ["Tabela dinâmica, gráficos, formatação condicional, validação e abas na própria planilha", "1ª lição", true],
+                  ["Tabela dinâmica, gráficos, formatação condicional, validação e abas na própria planilha", "1 por módulo", true],
                   [`Prática extra (${n.extras} exercícios)`, false, true],
                   [`Simulados de teste de vaga, com tempo (${n.simulados} níveis)`, false, true],
                   [`Questões de concurso no estilo das bancas (${n.questoesConcurso})`, false, true],

@@ -734,7 +734,7 @@
     "modulo": "busca",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "PROCV: o preço do mouse",
     "enunciado": [
@@ -874,7 +874,7 @@
     "modulo": "busca",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "PROCV: o nome do produto",
     "enunciado": [
@@ -1006,7 +1006,7 @@
     "modulo": "busca",
     "ordem": 14,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: o #N/D do PROCV",
     "enunciado": [
@@ -1151,7 +1151,7 @@
     "modulo": "busca",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Para fixar",
     "enunciado": [

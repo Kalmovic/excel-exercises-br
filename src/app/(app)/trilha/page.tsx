@@ -8,7 +8,6 @@ import { MODULOS, exerciciosDaTrilha, exerciciosDoModulo } from "@/content";
 import { desafioDoDia, hojeNoServidor, numeroDoDesafio, rotuloNivel } from "@/content/desafios";
 import { MODULOS_PLANEJADOS } from "@/content/modulos-pro";
 import { ptBR } from "@/engine/ptBR";
-import { exercicioLiberado } from "@/lib/acesso-conteudo";
 
 export const metadata: Metadata = {
   title: "Trilha",
@@ -19,9 +18,7 @@ export const metadata: Metadata = {
 const pt = (f: string) => (ptBR.functions as Record<string, string>)[f] ?? f;
 
 export default function Trilha() {
-  const trilha = exerciciosDaTrilha()
-    .filter(exercicioLiberado)
-    .map(({ slug, titulo, modulo, versao }) => ({ slug, titulo, modulo, versao }));
+  const trilha = exerciciosDaTrilha().map(({ slug, titulo, modulo, versao }) => ({ slug, titulo, modulo, versao }));
 
   // Módulos que existem + os planejados (travados, "em breve"), na ordem da trilha.
   const existentes = new Set(MODULOS.map((m) => m.slug));
@@ -33,9 +30,7 @@ export default function Trilha() {
       descricao: m.descricao,
       icone: m.trofeu.icone,
       disponivel: true,
-      itens: exerciciosDoModulo(m.slug)
-        .filter(exercicioLiberado)
-        .map(({ slug, titulo, nivel, versao }) => ({ slug, titulo, nivel, versao })),
+      itens: exerciciosDoModulo(m.slug).map(({ slug, titulo, nivel, versao }) => ({ slug, titulo, nivel, versao })),
     })),
     ...MODULOS_PLANEJADOS.map((m, i) => ({ ...m, numero: i + 1 }))
       .filter((m) => !existentes.has(m.slug))

@@ -1,42 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { MenuCelular } from "@/components/marca/MenuCelular";
 import { LinkRastreado } from "@/components/site/LinkRastreado";
 import { iniciarConta, useConta } from "@/lib/conta";
-import { supabaseNavegador } from "@/lib/supabase/navegador";
+import { useEhPro } from "@/lib/pro";
 
 type Item = { href: string; rotulo: string };
 
-/**
- * Pro? Pergunta ao banco (função tem_acesso_pro: assinatura em dia ou licença de
- * empresa). Uma pergunta por aluno e por carregamento, dividida entre a navegação
- * e os botões do cabeçalho.
- */
-const respostas = new Map<string, Promise<boolean>>();
-function usePro(id: string | null) {
-  const [pro, setPro] = useState<{ id: string; pro: boolean } | null>(null);
-  useEffect(() => {
-    if (!id) return;
-    let vivo = true;
-    if (!respostas.has(id))
-      respostas.set(
-        id,
-        Promise.resolve(supabaseNavegador()?.rpc("tem_acesso_pro")).then((r) => r?.data === true),
-      );
-    void respostas.get(id)!.then((p) => vivo && setPro({ id, pro: p }));
-    return () => {
-      vivo = false;
-    };
-  }, [id]);
-  return pro?.id === id ? pro.pro : false;
-}
-
 /** Navegação do cabeçalho (telas largas). Para o Pro, sem "Preços". */
 export function NavCabecalho({ nav }: { nav: Item[] }) {
-  const conta = useConta();
-  const pro = usePro(conta.estado === "logado" ? conta.id : null);
+  const pro = useEhPro();
   return (
     <nav className="hidden items-center gap-6 text-sm font-medium whitespace-nowrap lg:flex">
       {nav
@@ -61,7 +36,7 @@ export function AcoesCabecalho({ nav }: { nav: Item[] }) {
   const conta = useConta();
   useEffect(iniciarConta, []);
   const logado = conta.estado === "logado";
-  const pro = usePro(logado ? conta.id : null);
+  const pro = useEhPro();
 
   if (!logado)
     return (

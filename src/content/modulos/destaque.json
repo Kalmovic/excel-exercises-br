@@ -224,7 +224,7 @@
     "modulo": "destaque",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Destacar as vendas altas",
     "enunciado": [
@@ -437,7 +437,7 @@
     "modulo": "destaque",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Destacar um texto",
     "enunciado": [
@@ -650,7 +650,7 @@
     "modulo": "destaque",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: R$ 1.000 ou mais",
     "enunciado": [
@@ -867,7 +867,7 @@
     "modulo": "destaque",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "E quando o valor muda?",
     "enunciado": [

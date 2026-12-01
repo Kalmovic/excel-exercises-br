@@ -268,7 +268,7 @@
     "modulo": "dados",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Classificar em ordem alfabética",
     "enunciado": [
@@ -528,7 +528,7 @@
     "modulo": "dados",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Classificar datas: a entrega mais próxima primeiro",
     "enunciado": [
@@ -714,7 +714,7 @@
     "modulo": "dados",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: duas ordens ao mesmo tempo",
     "enunciado": [
@@ -988,7 +988,7 @@
     "modulo": "dados",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "E se eu selecionar só uma coluna?",
     "enunciado": [

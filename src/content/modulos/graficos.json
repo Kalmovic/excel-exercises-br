@@ -142,7 +142,7 @@
     "modulo": "graficos",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Gráfico de linhas: a evolução",
     "enunciado": [
@@ -269,7 +269,7 @@
     "modulo": "graficos",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Título do gráfico",
     "enunciado": [
@@ -403,7 +403,7 @@
     "modulo": "graficos",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: a linha do total",
     "enunciado": [
@@ -546,7 +546,7 @@
     "modulo": "graficos",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Qual gráfico para o tempo?",
     "enunciado": [

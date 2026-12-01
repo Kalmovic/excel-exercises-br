@@ -1,5 +1,4 @@
 import { exerciciosDoModulo, moduloPorSlug, proximoModulo, type Modulo } from "./index";
-import { exercicioLiberado } from "@/lib/acesso-conteudo";
 
 /** Dados do módulo do exercício: progresso, troféu e para onde ir depois. */
 export type Trilha = {
@@ -15,7 +14,8 @@ export type Trilha = {
 export function dadosDaTrilha(slugModulo: string) {
   const modulo = moduloPorSlug(slugModulo);
   if (!modulo) throw new Error(`Módulo desconhecido: ${slugModulo}`);
-  const lista = exerciciosDoModulo(slugModulo).filter(exercicioLiberado);
+  // Todas as lições (as Pro também: a página existe e a trilha mostra o cadeado).
+  const lista = exerciciosDoModulo(slugModulo);
   const prox = proximoModulo(slugModulo);
   const simulador: Trilha = {
     modulo: modulo.slug,

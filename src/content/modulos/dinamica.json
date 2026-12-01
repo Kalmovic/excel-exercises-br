@@ -339,7 +339,7 @@
     "modulo": "dinamica",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Total por vendedor",
     "enunciado": [
@@ -670,7 +670,7 @@
     "modulo": "dinamica",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Contar em vez de somar",
     "enunciado": [
@@ -1001,7 +1001,7 @@
     "modulo": "dinamica",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: média, não soma",
     "enunciado": [
@@ -1333,7 +1333,7 @@
     "modulo": "dinamica",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Por que a tabela não mudou?",
     "enunciado": [

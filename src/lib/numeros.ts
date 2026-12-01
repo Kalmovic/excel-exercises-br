@@ -21,7 +21,7 @@ export function numerosDoConteudo() {
     licoes: alemDoIntro.reduce((s, m) => s + exerciciosDoModulo(m.slug).length, 0),
     /** Exercícios do Intro. */
     exerciciosIntro: naTrilha.filter((e) => e.modulo === "intro").length,
-    /** Questões de lição depois do Intro: as grátis (1ª lição de cada módulo) e as Pro. */
+    /** Questões de lição depois do Intro: as grátis (1º exercício de cada módulo) e as Pro. */
     questoesLicao: naTrilha.filter((e) => e.modulo !== "intro").length,
     questoesLicaoGratis: naTrilha.filter((e) => e.modulo !== "intro" && e.plano === "free").length,
     questoesLicaoPro: naTrilha.filter((e) => e.modulo !== "intro" && e.plano === "pro").length,

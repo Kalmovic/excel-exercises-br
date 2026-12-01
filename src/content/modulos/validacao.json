@@ -187,7 +187,7 @@
     "modulo": "validacao",
     "ordem": 12,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "A lista vem de um intervalo",
     "enunciado": [
@@ -342,7 +342,7 @@
     "modulo": "validacao",
     "ordem": 13,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Usar a lista",
     "enunciado": [
@@ -515,7 +515,7 @@
     "modulo": "validacao",
     "ordem": 14,
     "nivel": 2,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "Pegadinha: o separador da lista",
     "enunciado": [
@@ -720,7 +720,7 @@
     "modulo": "validacao",
     "ordem": 15,
     "nivel": 1,
-    "plano": "free",
+    "plano": "pro",
     "versao": 1,
     "titulo": "E se alguém colar por cima?",
     "enunciado": [

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PreviaExercicio } from "@/components/previa/PreviaExercicio";
 import SimuladorCarregavel from "@/components/simulador/SimuladorCarregavel";
+import { PortaoPro } from "@/components/simulador/PortaoPro";
+import { exercicioTrancado } from "@/lib/acesso-conteudo";
 import { QUESTOES_CONCURSO, proximaQuestao, questaoPorSlug } from "@/content/concurso";
 
 export function generateStaticParams() {
@@ -37,7 +39,13 @@ export default async function Pagina({ params }: PageProps<"/concurso/[slug]">) 
         </div>
         <h1 className="text-2xl font-bold tracking-tight">{q.titulo}</h1>
       </header>
-      <SimuladorCarregavel exercicio={q} previa={<PreviaExercicio exercicio={q} />} avulso />
+      {exercicioTrancado(q) ? (
+        <div className="conteudo-pro">
+          <PortaoPro slug={q.slug} previa={<PreviaExercicio exercicio={q} />} previaTrancada={<PreviaExercicio exercicio={q} trancada />} avulso />
+        </div>
+      ) : (
+        <SimuladorCarregavel exercicio={q} previa={<PreviaExercicio exercicio={q} />} avulso />
+      )}
       <div className="flex justify-between gap-3 border-t border-line pt-5">
         <Link href="/concurso" className="rounded-lg border border-line bg-white px-4 py-2 font-medium hover:bg-bg">
           ← Todas as questões
