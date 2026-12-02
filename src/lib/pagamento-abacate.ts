@@ -4,6 +4,7 @@
  * Funções puras: fáceis de testar com avisos de exemplo.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { TOLERANCIA_DIAS as TOLERANCIA } from "./vencimento";
 
 export type AcaoPagamento =
   | { acao: "ignorar" }
@@ -56,16 +57,12 @@ export function avisoAutentico(corpo: string, url: string, headers: Headers, sec
   return iguais(headers.get("x-webhook-signature") ?? "", assinaturaDoCorpo(corpo));
 }
 
-/**
- * Dias de folga depois do período pago. No mensal, a AbacatePay tenta de novo
- * uma cobrança recusada até 3 vezes, a cada 2 dias (até ~4 dias depois do
- * vencimento): 5 dias cobrem todas as tentativas sem cortar o Pro no meio.
- */
-const TOLERANCIA_DIAS = 3;
-const TOLERANCIA_MENSAL_DIAS = 5;
+// Folga depois do período pago: ver src/lib/vencimento.ts.
+const TOLERANCIA_DIAS = TOLERANCIA.anual;
+const TOLERANCIA_MENSAL_DIAS = TOLERANCIA.mensal;
 const DIA = 24 * 60 * 60 * 1000;
 
-function somarMeses(base: Date, meses: number, tolerancia = TOLERANCIA_DIAS) {
+function somarMeses(base: Date, meses: number, tolerancia: number = TOLERANCIA_DIAS) {
   const d = new Date(base);
   d.setUTCMonth(d.getUTCMonth() + meses);
   return new Date(d.getTime() + tolerancia * DIA);

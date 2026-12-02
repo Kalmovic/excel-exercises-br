@@ -10,6 +10,7 @@ import * as progresso from "@/lib/progresso";
 import { PRECO, reais } from "@/lib/site";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { lerTestes } from "@/lib/testes";
+import { vencimentoReal } from "@/lib/vencimento";
 import { IconeTrofeu } from "@/components/simulador/Trofeu";
 
 type Assinatura = {
@@ -23,7 +24,7 @@ type Assinatura = {
 /** Licença de empresa (função minha_organizacao): de qual equipe é membro e se é gestor. */
 type Organizacao = { membro: { nome: string; acesso_ate: string | null; vigente: boolean } | null; gestor: { nome: string } | null };
 
-const data = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const data = (d: string | Date) => new Date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 const cartao = "rounded-2xl border border-line bg-surface p-5 sm:p-6";
 
 export function PainelConta({
@@ -197,12 +198,14 @@ function Plano({ assinatura: a, aoMudar }: { assinatura: Assinatura | null; aoMu
     );
 
   const renova = a.plano === "mensal" && a.status !== "cancelada" && !!a.gateway_assinatura_id;
+  // acesso_ate tem uma folga de alguns dias; o aluno vê o vencimento de verdade.
+  const vencimento = vencimentoReal(a.acesso_ate!, a.plano);
   return (
     <div className="space-y-3">
       <div>
         <p className="text-sm text-muted">Pro {a.plano}</p>
         <p className="text-lg font-semibold" data-testid="plano-pro">
-          {renova ? `Renova em ${data(a.acesso_ate!)}` : `Acesso até ${data(a.acesso_ate!)}`}
+          {renova ? `Renova em ${data(vencimento)}` : `Acesso até ${data(vencimento)}`}
         </p>
       </div>
       {a.status === "atrasada" && <p className="text-sm text-red-700">O último pagamento não passou. Vamos tentar de novo nos próximos dias. Se não passar, a renovação é cancelada e você pode assinar de novo.</p>}
@@ -213,7 +216,7 @@ function Plano({ assinatura: a, aoMudar }: { assinatura: Assinatura | null; aoMu
           type="button"
           disabled={cancelando}
           onClick={async () => {
-            if (!window.confirm(`Cancelar a renovação? Você continua Pro até ${data(a.acesso_ate!)}.`)) return;
+            if (!window.confirm(`Cancelar a renovação? Você continua Pro até ${data(vencimento)}.`)) return;
             setCancelando(true);
             setErro(null);
             const r = await fetch("/api/assinatura/cancelar", { method: "POST" });
