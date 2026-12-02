@@ -42,7 +42,7 @@ o mesmo secret e estes eventos:
 | Evento | O que o site faz |
 |---|---|
 | `checkout.completed` | anual pago: libera 12 meses + 3 dias. Empresa (`metadata.organizacao_id`): ativa a licença. Emite a nota |
-| `subscription.completed`, `subscription.renewed` | mensal pago: libera 1 mês + 3 dias. Emite a nota |
+| `subscription.completed`, `subscription.renewed` | mensal pago: libera 1 mês + 5 dias (cobre as 3 novas tentativas de cobrança). Emite a nota |
 | `subscription.payment_failed` | marca como atrasado (o acesso continua até a data paga) |
 | `subscription.cancelled` | para de renovar; reembolso ou disputa cortam o acesso na hora |
 | `checkout.refunded`, `checkout.lost` | reembolso ou disputa perdida: corta o acesso (ou cancela a licença da empresa) e a nota |

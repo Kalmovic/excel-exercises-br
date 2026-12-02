@@ -28,11 +28,11 @@ describe("tradução dos avisos da AbacatePay", () => {
     expect(traduzirEvento(aviso("checkout.completed", { ...base, checkout: { frequency: "SUBSCRIPTION" } })).acao).toBe("ignorar");
   });
 
-  it("mensal contratado e renovado: libera 1 mês + 3 dias e guarda a assinatura", () => {
+  it("mensal contratado e renovado: libera 1 mês + 5 dias (cobre as novas tentativas de cobrança) e guarda a assinatura", () => {
     for (const ev of ["subscription.completed", "subscription.renewed"]) {
       const r = traduzirEvento(aviso(ev, { ...base, subscription: { id: "subs_1", status: "ACTIVE" }, checkout: { frequency: "SUBSCRIPTION", metadata: { usuario_id: "u1" } } }));
       expect(r).toMatchObject({ acao: "liberar", plano: "mensal", assinatura: "subs_1", cliente: "cust_1", usuario: "u1" });
-      expect(dia(r)).toBe("2026-12-20");
+      expect(dia(r)).toBe("2026-12-22");
     }
   });
 
