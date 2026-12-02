@@ -66,7 +66,8 @@ Loja → **Personalizar checkout**: botões `#16181d`, fundo `#f7f7f2`, tema cla
 
 ## Nota fiscal (NFS-e pelo Asaas)
 A AbacatePay não emite NFS-e. A cada pagamento confirmado, o webhook pede a nota ao Asaas (`src/lib/nfse.ts`),
-que registra na prefeitura e manda o PDF por e-mail. Reembolso ou disputa cancelam a nota (no mensal, a do
+que registra na prefeitura. O cliente é criado no Asaas com `notificationDisabled` (o e-mail do Asaas sai com
+a razão social da empresa): o aluno baixa o PDF em **Minha conta → Notas fiscais** (`/api/notas`). Reembolso ou disputa cancelam a nota (no mensal, a do
 último mês). Cada nota fica em `notas_fiscais` (status `emitida`, `sem_dados`, `erro`…).
 
 - O tomador vem do **nosso banco**: `dados_fiscais` (aluno) ou `organizacoes` (empresa). Os avisos da

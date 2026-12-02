@@ -11,6 +11,7 @@ import { PRECO, reais } from "@/lib/site";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { lerTestes } from "@/lib/testes";
 import { vencimentoReal } from "@/lib/vencimento";
+import type { NotaDoAluno } from "@/app/api/notas/route";
 import { IconeTrofeu } from "@/components/simulador/Trofeu";
 
 type Assinatura = {
@@ -120,6 +121,7 @@ export function PainelConta({
       <Progresso trilha={trilha} modulos={modulos} />
 
       <Certificados titulos={titulos} modulosEspecialista={modulosEspecialista} />
+      <NotasFiscais versao={versao} />
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm">
         <p className="text-muted">Entre com este e-mail em qualquer aparelho para continuar de onde parou.</p>
@@ -399,3 +401,43 @@ function EmitirEspecialista({ aoEmitir }: { aoEmitir: () => void }) {
   );
 }
 
+
+/** Notas fiscais dos pagamentos (emitidas pelo Asaas, sem e-mail dele: o PDF fica aqui). */
+function NotasFiscais({ versao }: { versao: number }) {
+  const [notas, setNotas] = useState<NotaDoAluno[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    void fetch("/api/notas")
+      .then((r) => (r.ok ? (r.json() as Promise<{ notas: NotaDoAluno[] }>) : { notas: [] }))
+      .then((j) => vivo && setNotas(j.notas))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [versao]);
+  if (notas.length === 0) return null;
+  return (
+    <section className={`${cartao} space-y-4`} aria-label="Notas fiscais" data-testid="notas-fiscais">
+      <h2 className="text-lg font-semibold">Notas fiscais</h2>
+      <ul className="divide-y divide-line">
+        {notas.map((n) => (
+          <li key={n.origem} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span className="min-w-0">
+              <span className="block font-medium">
+                {data(n.criado_em)} · {reais(n.valor)}
+              </span>
+              <span className="block text-sm text-muted">{n.descricao.split(". ")[0]}</span>
+            </span>
+            {n.status === "cancelada" ? (
+              <span className="text-sm text-muted">Cancelada (reembolso)</span>
+            ) : (
+              <a href={`/api/notas/${encodeURIComponent(n.origem)}/pdf`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-success hover:underline">
+                Baixar PDF
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

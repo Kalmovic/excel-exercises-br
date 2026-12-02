@@ -92,6 +92,8 @@ describe("NFS-e pelo Asaas", () => {
     expect(nota.serviceDescription).toContain("de 19/11/2026 a 19/11/2027");
     expect(chamadas.some((c) => c.caminho === "invoices/inv_1/authorize")).toBe(true);
     expect(registro.linhas.get("bill_1")).toMatchObject({ status: "emitida", asaas_nota: "inv_1", pagamento: "bill_1", usuario_id: "u1" });
+    // Sem e-mail do Asaas (sai com a razão social): a nota fica em Minha conta.
+    expect(chamadas.find((c) => c.metodo === "POST" && c.caminho === "customers")!.corpo).toMatchObject({ notificationDisabled: true });
   });
 
   it("aviso repetido depois de emitida: não chama o Asaas de novo", async () => {

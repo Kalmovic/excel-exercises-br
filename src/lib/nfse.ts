@@ -193,6 +193,9 @@ async function clienteNoAsaas(t: Tomador, referencia: string): Promise<string> {
     complement: t.complemento ?? undefined,
     province: t.bairro ?? undefined,
     externalReference: referencia,
+    // Sem e-mails do Asaas (que saem com a razão social da empresa): a nota fica
+    // em Minha conta, com o visual do Planilhês (/api/notas).
+    notificationDisabled: true,
   };
   const achados = await asaas<{ data: { id: string }[] }>(`customers?externalReference=${encodeURIComponent(referencia)}&limit=1`);
   const existente = achados.data[0]?.id;
@@ -292,4 +295,10 @@ export async function cancelarNotas(pagamento: string, registro: RegistroNotas):
   await asaas(`invoices/${linha.asaas_nota}/cancel`, { method: "POST" });
   await registro.salvar({ origem: linha.origem, status: "cancelada" });
   return 1;
+}
+
+/** Link do PDF da nota (o Asaas gera depois que a prefeitura autoriza; antes, null). */
+export async function pdfDaNota(asaasNota: string): Promise<string | null> {
+  const nota = await asaas<{ pdfUrl?: string | null }>(`invoices/${encodeURIComponent(asaasNota)}`);
+  return nota.pdfUrl ?? null;
 }
