@@ -96,3 +96,9 @@ que registra na prefeitura e manda o PDF por e-mail. Reembolso ou disputa cancel
    `nfse_modo_misturado` no log.
 4. O certificado A1 vence em **17/03/2027**: renove antes e suba o novo no Asaas, senão a emissão para.
 5. Sem essas variáveis, nada muda: o site cobra normalmente e não emite nota.
+
+**Teste de ponta a ponta da nota** (aviso da AbacatePay no Modo Teste + sandbox do Asaas: emite, repete o
+aviso, espera a prefeitura simulada autorizar e cancela como no reembolso):
+```bash
+NFSE_INTEGRACAO=1 ASAAS_API_KEY=... NFSE_SERVICO_CODIGO=01.05.01 NFSE_NBS=115062100 NFSE_ISS=2.01 npx vitest run src/lib/nfse.integracao.test.ts
+```
