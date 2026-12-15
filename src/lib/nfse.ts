@@ -188,15 +188,18 @@ async function clienteNoAsaas(t: Tomador, referencia: string): Promise<string> {
   const dados = {
     name: t.nome,
     cpfCnpj: t.cpfCnpj,
-    email: t.email ?? undefined,
+    // O Asaas manda a nota por e-mail a quem tiver endereço (com a razão social e os
+    // contatos da empresa), e o notificationDisabled não impede esse envio. Aluno: sem
+    // e-mail (baixa a nota em Minha conta); "" apaga o de cadastros antigos. Empresa:
+    // o financeiro recebe a nota por e-mail.
+    email: t.email ?? "",
     postalCode: t.cep,
     address: t.endereco,
     addressNumber: t.numero,
     complement: t.complemento ?? undefined,
     province: t.bairro ?? undefined,
     externalReference: referencia,
-    // Sem e-mails do Asaas (que saem com a razão social da empresa): a nota fica
-    // em Minha conta, com o visual do Planilhês (/api/notas).
+    // Desliga os outros avisos do Asaas (de cobrança); quem paga é a AbacatePay.
     notificationDisabled: true,
   };
   const achados = await asaas<{ data: { id: string }[] }>(`customers?externalReference=${encodeURIComponent(referencia)}&limit=1`);

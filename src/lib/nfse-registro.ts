@@ -49,8 +49,8 @@ export function tomadorDoBanco(admin: SupabaseClient): BuscarTomador {
     const { data, error } = await consulta.maybeSingle<Endereco & { email_financeiro?: string }>();
     if (error) throw new Error(`tomador: ${error.message}`);
     if (!data) return null;
-    let email = data.email_financeiro ?? null;
-    if (!email && p.usuario) email = (await admin.auth.admin.getUserById(p.usuario)).data.user?.email ?? null;
+    // Só a empresa recebe a nota por e-mail do Asaas; o aluno baixa em Minha conta.
+    const email = data.email_financeiro ?? null;
     return {
       nome: data.nome,
       cpfCnpj: data.documento ?? data.cnpj ?? "",

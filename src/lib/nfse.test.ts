@@ -41,7 +41,7 @@ vi.stubGlobal("fetch", async (url: string, init: { method: string; body?: string
 const ALUNA: Tomador = {
   nome: "Marta Souza",
   cpfCnpj: "51815915234",
-  email: "marta@example.com",
+  email: null, // aluno: sem e-mail no Asaas (a nota fica em Minha conta)
   cep: "20040020",
   endereco: "Rua das Flores",
   numero: "123",
@@ -93,7 +93,7 @@ describe("NFS-e pelo Asaas", () => {
     expect(chamadas.some((c) => c.caminho === "invoices/inv_1/authorize")).toBe(true);
     expect(registro.linhas.get("bill_1")).toMatchObject({ status: "emitida", asaas_nota: "inv_1", pagamento: "bill_1", usuario_id: "u1", producao: false });
     // Sem e-mail do Asaas (sai com a razão social): a nota fica em Minha conta.
-    expect(chamadas.find((c) => c.metodo === "POST" && c.caminho === "customers")!.corpo).toMatchObject({ notificationDisabled: true });
+    expect(chamadas.find((c) => c.metodo === "POST" && c.caminho === "customers")!.corpo).toMatchObject({ notificationDisabled: true, email: "" });
   });
 
   it("aviso repetido depois de emitida: não chama o Asaas de novo", async () => {
@@ -221,7 +221,7 @@ describe("NFS-e pelo Asaas", () => {
     expect(await emitirNota(paga, { registro, tomador: t })).toBe("emitida");
     expect(t).toHaveBeenCalledWith(expect.objectContaining({ organizacao: "org-1", usuario: null }));
     const cliente = chamadas.find((c) => c.caminho === "customers" && c.metodo === "POST")!.corpo!;
-    expect(cliente).toMatchObject({ name: "Empresa Teste Ltda", cpfCnpj: "11222333000181", address: "Av. Rio Branco", addressNumber: "1", province: "Centro", externalReference: "org-1" });
+    expect(cliente).toMatchObject({ email: "financeiro@empresa.com.br", name: "Empresa Teste Ltda", cpfCnpj: "11222333000181", address: "Av. Rio Branco", addressNumber: "1", province: "Centro", externalReference: "org-1" });
     const nota = chamadas.find((c) => c.caminho === "invoices" && c.metodo === "POST")!.corpo!;
     expect(nota).toMatchObject({ value: 900, externalReference: "bill_org" });
     expect(nota.serviceDescription).toContain("Planilhês Pro para empresas: 5 licenças, de 25/11/2026 a 25/11/2027");
