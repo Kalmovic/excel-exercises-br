@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { asaasDeProducao } from "@/lib/nfse";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { usuarioAtual } from "@/lib/supabase/servidor";
 
@@ -15,6 +16,8 @@ export async function GET() {
     .from("notas_fiscais")
     .select("origem, descricao, valor, status, criado_em")
     .eq("usuario_id", usuario.id)
+    // Só as do Asaas que o site usa agora (as de teste, do sandbox, não abrem em produção).
+    .eq("producao", asaasDeProducao())
     .in("status", ["emitida", "cancelada"])
     .order("criado_em", { ascending: false })
     .returns<NotaDoAluno[]>();

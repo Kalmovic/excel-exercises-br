@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     return { from: () => q };
   },
 }));
-vi.mock("@/lib/nfse", () => ({ nfseConfigurada: () => true, pdfDaNota: async () => "https://sandbox.asaas.com/pdf/1" }));
+vi.mock("@/lib/nfse", () => ({ nfseConfigurada: () => true, asaasDeProducao: () => false, ErroAsaas: class extends Error {}, pdfDaNota: async () => "https://sandbox.asaas.com/pdf/1" }));
 
 const { GET } = await import("./route");
 const pedir = () => GET(new Request("https://planilhes.com.br/api/notas/bill_1/pdf"), { params: Promise.resolve({ origem: "bill_1" }) } as never);
@@ -32,6 +32,8 @@ describe("baixar a nota", () => {
     expect(r.status).toBe(307);
     expect(r.headers.get("location")).toBe("https://sandbox.asaas.com/pdf/1");
     expect(filtros).toContainEqual(["usuario_id", "u1"]);
+    // Só notas do Asaas em uso (sandbox aqui): uma do outro ambiente não é achada.
+    expect(filtros).toContainEqual(["producao", false]);
   });
 
   it("nota de outra pessoa (não achada para este aluno): 404; sem login: vai entrar", async () => {

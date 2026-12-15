@@ -84,6 +84,8 @@ export type LinhaNota = {
   asaas_nota: string | null;
   erro: string | null;
   criado_em?: string;
+  /** Emitida no Asaas de produção (false: sandbox). */
+  producao?: boolean;
 };
 export interface RegistroNotas {
   buscar(origem: string): Promise<LinhaNota | null>;
@@ -237,7 +239,7 @@ export async function emitirNota(
   const atual = await deps.registro.buscar(p.origem);
   if (atual && atual.status !== "pendente" && atual.status !== "erro") return "ja_emitida";
   if (!atual)
-    await deps.registro.salvar({ origem: p.origem, usuario_id: p.usuario, pagamento: p.pagamento, valor: p.valor, descricao: p.descricao, status: "pendente" });
+    await deps.registro.salvar({ origem: p.origem, usuario_id: p.usuario, pagamento: p.pagamento, valor: p.valor, descricao: p.descricao, status: "pendente", producao: asaasDeProducao() });
 
   try {
     const tomador = await deps.tomador(p);
