@@ -1,5 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { abacate } from "@/lib/abacatepay";
+import { emailConfigurado, enviarEmail } from "@/lib/email";
+import { emailBoasVindas } from "@/lib/emails/boas-vindas";
+import { EMAIL_CONTATO } from "@/lib/empresa";
+import { vencimentoReal } from "@/lib/vencimento";
 import { cancelarNotas, emitirNota, nfseConfigurada } from "@/lib/nfse";
 import { registroSupabase, tomadorDoBanco } from "@/lib/nfse-registro";
 import { avisoAutentico, traduzirEvento, type AvisoAbacate } from "@/lib/pagamento-abacate";
@@ -84,11 +88,12 @@ export async function POST(request: Request) {
 
   // Nota fiscal (NFS-e pelo Asaas). "repetido": a AbacatePay reenviou o aviso,
   // talvez porque a nota falhou da outra vez; emitirNota não emite duas vezes.
+  let nota: string | null = null;
   if (nfseConfigurada()) {
     const registro = registroSupabase(banco);
     if ((acao.acao === "liberar" || acao.acao === "liberar_empresa") && (resultado === "aplicado" || resultado === "repetido")) {
       try {
-        await emitirNota(aviso, { registro, tomador: tomadorDoBanco(banco) });
+        nota = await emitirNota(aviso, { registro, tomador: tomadorDoBanco(banco) });
       } catch (e) {
         // 500: a AbacatePay reenvia; o acesso já foi liberado e não é aplicado de novo.
         console.error(JSON.stringify({ tipo: "erro_nfse", evento: aviso.event, id: aviso.id, mensagem: String(e) }));
@@ -98,6 +103,15 @@ export async function POST(request: Request) {
     const checkout = aviso.data.checkout?.id;
     if (acao.acao === "revogar" && resultado === "aplicado" && checkout)
       await cancelarNotas(checkout, registro).catch((e) => console.error(JSON.stringify({ tipo: "erro_cancelar_nfse", mensagem: String(e) })));
+  }
+
+  // Boas-vindas ao Pro: só na contratação (o anual pago ou a 1ª cobrança do mensal), não
+  // nas renovações. Depois da resposta (after): o e-mail não atrasa nem derruba o aviso.
+  const contratacao = aviso.event === "checkout.completed" || aviso.event === "subscription.completed";
+  if (acao.acao === "liberar" && resultado === "aplicado" && contratacao && acao.usuario && emailConfigurado()) {
+    const { usuario, plano, acessoAte } = acao;
+    const comNota = nota === "emitida" || nota === "ja_emitida";
+    after(() => mandarBoasVindas(usuario, plano, acessoAte, comNota, aviso.id));
   }
 
   console.log(JSON.stringify({ tipo: "webhook_abacate", evento: aviso.event, id: aviso.id, acao: acao.acao, empresa, resultado, teste: aviso.devMode }));
@@ -120,4 +134,18 @@ async function ehContaAdmin(usuario: string | null) {
   if (!usuario) return false;
   const { data } = await supabaseAdmin().from("perfis").select("papel").eq("id", usuario).maybeSingle<{ papel: string }>();
   return data?.papel === "admin";
+}
+
+async function mandarBoasVindas(usuario: string, plano: "mensal" | "anual", acessoAte: Date, comNota: boolean, aviso: string) {
+  try {
+    const { data } = await supabaseAdmin().auth.admin.getUserById(usuario);
+    const para = data.user?.email;
+    if (!para) return;
+    const e = emailBoasVindas({ plano, vencimento: vencimentoReal(acessoAte.toISOString(), plano), comNota });
+    // Idempotency-Key: se a AbacatePay reenviar o aviso, o Resend não manda de novo.
+    const id = await enviarEmail({ para, assunto: e.assunto, html: e.html, texto: e.texto, responderPara: EMAIL_CONTATO, chave: `boas-vindas-${aviso}` });
+    console.log(JSON.stringify({ tipo: "email_boas_vindas", aviso, id, comNota }));
+  } catch (e) {
+    console.error(JSON.stringify({ tipo: "erro_email_boas_vindas", aviso, mensagem: String(e) }));
+  }
 }

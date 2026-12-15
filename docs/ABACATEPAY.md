@@ -25,6 +25,15 @@ Com a chave `abc_dev_` no site, o checkout tem o botão "Simular Pagamento". Par
 assim, só contas com papel `admin` (tabela `perfis`) conseguem assinar, e o webhook só libera pagamento de
 teste (`devMode`) para admin. Com a chave `abc_prod_`, vale para todos.
 
+## E-mail de boas-vindas (Resend)
+Na contratação (o anual pago ou a 1ª cobrança do mensal), o webhook manda pelo Resend o e-mail "Bem-vindo ao
+Planilhês Pro" (`src/lib/emails/boas-vindas.ts`): plano e data, o que o Pro libera, a garantia e, se a nota foi
+pedida, onde baixá-la (Minha conta → Notas fiscais). Renovações não recebem. Remetente
+`Planilhês <nao-responda@planilhes.com.br>`; respostas vão para `contato@planilhes.com.br`.
+
+Precisa de `RESEND_API_KEY` na Vercel (Production): no Resend, API Keys → Create API Key → permissão
+**Sending access**, domínio `planilhes.com.br`. Sem a chave, nada é enviado e o resto funciona igual.
+
 ## 1. Chave da API
 Integração → API → **Nova chave**, versão **v2**, com só estas permissões:
 `PRODUCT:CREATE`, `PRODUCT:READ`, `CUSTOMER:CREATE`, `CHECKOUT:CREATE`, `CHECKOUT:READ`,
